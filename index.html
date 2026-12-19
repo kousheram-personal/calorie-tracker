@@ -3,135 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calorie Tracker</title>
-  <meta name="theme-color" content="#16a34a">
+  <title>Thali calorie tracker</title>
+  <meta name="theme-color" content="#1e4d2b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Calories">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thali">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <button class="icon-btn" id="prevDay" aria-label="Previous day">â€¹</button>
-    <button class="date-btn" id="dateLabel">Today</button>
-    <button class="icon-btn" id="nextDay" aria-label="Next day">â€º</button>
-  </header>
+  <!-- custom glyphs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="g-thali" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.9" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16.1" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="g-trend" viewBox="0 0 24 24"><path d="M3 6.5l5.5 5 4-3 8.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="g-leaf" viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-16-1 10-7 16-16 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20l9-9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="g-scale" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 9.5a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 9.8l1.4-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </svg>
 
-  <main>
-    <!-- TODAY -->
-    <section id="view-today" class="view active">
-      <div class="card summary">
-        <div class="ring-wrap">
-          <svg viewBox="0 0 120 120" class="ring">
-            <circle cx="60" cy="60" r="52" class="ring-bg"/>
-            <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
-          </svg>
-          <div class="ring-text">
-            <div class="big" id="kcalEaten">0</div>
-            <div class="small" id="kcalGoal">of 2000 kcal</div>
-          </div>
-        </div>
-        <div class="summary-side">
-          <div class="remaining"><span id="kcalLeft">2000</span><small id="leftLabel">kcal left</small></div>
-          <div class="macro"><span>Protein</span><div class="bar"><i id="barP"></i></div><b id="valP">0 g</b></div>
-          <div class="macro"><span>Carbs</span><div class="bar"><i id="barC"></i></div><b id="valC">0 g</b></div>
-          <div class="macro"><span>Fat</span><div class="bar"><i id="barF"></i></div><b id="valF">0 g</b></div>
+  <!-- ===== TODAY ===== -->
+  <section id="view-today" class="view active" aria-label="Today">
+    <header class="leaf">
+      <div class="daybar">
+        <button class="nav-btn" id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="day-name" id="dateLabel">Today</button>
+        <button class="nav-btn" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="thali-wrap">
+        <svg class="thali" id="thali" viewBox="0 0 240 240" role="img" aria-labelledby="thaliText"></svg>
+        <div class="thali-center" id="thaliText">
+          <b id="kcalEaten">0</b>
+          <span id="kcalGoal">of 2,000 kcal</span>
         </div>
       </div>
+      <dl class="leaf-stats">
+        <div><dt id="leftLabel">Left today</dt><dd id="kcalLeft">2,000</dd></div>
+        <div><dt>Protein</dt><dd><span id="valP">0</span><small id="goalPtxt">/ 100 g</small></dd></div>
+        <div><dt>Carbs</dt><dd><span id="valC">0</span><small id="goalCtxt">/ 250 g</small></dd></div>
+        <div><dt>Fat</dt><dd><span id="valF">0</span><small id="goalFtxt">/ 65 g</small></dd></div>
+      </dl>
+      <p class="leaf-note" id="dayNote"></p>
+    </header>
 
-      <form class="card add" id="addForm" autocomplete="off">
-        <label for="foodInput" class="label">What did you eat?</label>
-        <textarea id="foodInput" rows="2" placeholder="e.g. 3 idli, sambar, filter coffee"></textarea>
-        <div class="add-row">
-          <select id="mealSelect" aria-label="Meal">
-            <option value="breakfast">Breakfast</option>
-            <option value="lunch">Lunch</option>
-            <option value="dinner">Dinner</option>
-            <option value="snack">Snack</option>
-          </select>
-          <button type="submit" class="btn primary">Add</button>
+    <div class="sheet-body">
+      <form class="tray" id="addForm" autocomplete="off">
+        <label for="foodInput" class="tray-label">What did you eat?</label>
+        <div class="tray-row">
+          <textarea id="foodInput" rows="1" placeholder="3 idli, sambar, chutney"></textarea>
+          <button type="submit" class="add-btn" aria-label="Add food">Add</button>
         </div>
-        <div id="recentChips" class="chips"></div>
+        <div class="meal-switch" role="radiogroup" aria-label="Meal" id="mealSwitch">
+          <button type="button" role="radio" data-meal="breakfast">Breakfast</button>
+          <button type="button" role="radio" data-meal="lunch">Lunch</button>
+          <button type="button" role="radio" data-meal="snack">Snacks</button>
+          <button type="button" role="radio" data-meal="dinner">Dinner</button>
+        </div>
+        <div id="recentChips" class="quick"></div>
       </form>
 
       <div id="pending"></div>
       <div id="meals"></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- HISTORY -->
-    <section id="view-history" class="view">
-      <div class="card">
-        <h2>Last 14 days</h2>
-        <div id="chart"></div>
-        <div class="stats" id="stats"></div>
-      </div>
-      <div id="historyList"></div>
-    </section>
-
-    <!-- FOODS -->
-    <section id="view-foods" class="view">
-      <div class="card">
-        <input type="search" id="foodSearch" placeholder="Search foodsâ€¦">
-        <div class="row-gap">
-          <button class="btn" id="addCustomBtn">+ Add my own food</button>
-          <button class="btn" id="onlineBtn">Search online</button>
+  <!-- ===== PROGRESS ===== -->
+  <section id="view-progress" class="view" aria-label="Progress">
+    <header class="plain-head"><h1>Progress</h1></header>
+    <div class="sheet-body">
+      <div class="weigh">
+        <div class="weigh-now">
+          <span class="label">Current weight</span>
+          <b id="wNow">–</b>
+          <span class="muted" id="wDelta"></span>
         </div>
+        <form id="weighForm" class="weigh-form">
+          <input type="number" id="weighInput" inputmode="decimal" step="0.1" min="25" max="300" placeholder="kg" aria-label="Today's weight in kg">
+          <button class="btn primary">Log weight</button>
+        </form>
+      </div>
+      <div id="weightChart" class="chart"></div>
+      <p class="muted small" id="weightNote"></p>
+
+      <h2 class="section">Calories, last 14 days</h2>
+      <div id="chart" class="chart"></div>
+      <div class="stats" id="stats"></div>
+
+      <h2 class="section">Days</h2>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- ===== FOODS ===== -->
+  <section id="view-foods" class="view" aria-label="Foods">
+    <header class="plain-head"><h1>Foods</h1></header>
+    <div class="sheet-body">
+      <input type="search" id="foodSearch" placeholder="Search idli, kurma, whey…" aria-label="Search foods">
+      <div class="row-gap">
+        <button class="btn" id="addCustomBtn">Add my own food</button>
+        <button class="btn" id="onlineBtn">Search online</button>
       </div>
       <div id="foodList"></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SETTINGS -->
-    <section id="view-settings" class="view">
-      <form class="card" id="settingsForm">
-        <h2>Daily goals</h2>
-        <label class="field"><span>Calories (kcal)</span><input type="number" id="goalKcal" inputmode="numeric" min="500" max="10000"></label>
+  <!-- ===== YOU ===== -->
+  <section id="view-you" class="view" aria-label="You">
+    <header class="plain-head"><h1>Your plan</h1></header>
+    <div class="sheet-body">
+      <div id="planSummary"></div>
+      <button class="btn wide" id="editProfileBtn">Update my details</button>
+
+      <h2 class="section">Daily targets</h2>
+      <form id="settingsForm">
+        <label class="check"><input type="checkbox" id="manualGoals"> Set my own targets instead of the plan</label>
+        <label class="field"><span>Calories (kcal)</span><input type="number" id="goalKcal" inputmode="numeric" min="800" max="6000"></label>
         <label class="field"><span>Protein (g)</span><input type="number" id="goalP" inputmode="numeric" min="0"></label>
         <label class="field"><span>Carbs (g)</span><input type="number" id="goalC" inputmode="numeric" min="0"></label>
         <label class="field"><span>Fat (g)</span><input type="number" id="goalF" inputmode="numeric" min="0"></label>
-        <button class="btn primary" type="submit">Save goals</button>
+        <button class="btn primary wide" type="submit">Save targets</button>
       </form>
-      <div class="card">
-        <h2>Backup</h2>
-        <p class="muted">Your data is stored only on this device. Export a backup now and then.</p>
-        <div class="row-gap">
-          <button class="btn" id="exportBtn">Export backup</button>
-          <label class="btn" for="importFile">Import backup</label>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Tips</h2>
-        <ul class="muted tips">
-          <li>Separate foods with commas or â€œandâ€: <i>2 chapati with kurma, 1 katori curd</i></li>
-          <li>Amounts work in many forms: <i>200g paneer, half cup rice, 1 scoop whey with 300ml milk, large banana</i></li>
-          <li>Tap any logged item to change the amount or the food.</li>
-          <li>If a food isnâ€™t found, search online or enter it once. Itâ€™s remembered after that.</li>
-          <li>Use the microphone on your iPhone keyboard to speak instead of typing.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <button class="btn danger" id="resetBtn">Erase all data</button>
-      </div>
-    </section>
-  </main>
 
-  <nav class="tabs">
-    <button data-view="today" class="active"><span>ðŸ½ï¸</span>Today</button>
-    <button data-view="history"><span>ðŸ“Š</span>History</button>
-    <button data-view="foods"><span>ðŸ¥—</span>Foods</button>
-    <button data-view="settings"><span>âš™ï¸</span>Settings</button>
+      <h2 class="section">Backup</h2>
+      <p class="muted">Everything is stored only on this phone. Export a backup every week or two.</p>
+      <div class="row-gap">
+        <button class="btn" id="exportBtn">Export backup</button>
+        <label class="btn" for="importFile">Import backup</label>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+
+      <h2 class="section">Typing tips</h2>
+      <ul class="tips">
+        <li>Separate foods with commas or “and”: <i>2 chapati with kurma, 1 katori curd</i></li>
+        <li>No amount means the usual portion: sambar is 1 katori, chutney 3 tbsp, oil 2 tsp.</li>
+        <li>Amounts in any form: <i>small cup chutney, 200g paneer, half cup rice, 1 scoop whey with 300ml milk</i></li>
+        <li>Tap a logged item to change its amount or swap the food. Corrections are remembered.</li>
+        <li>Use the microphone on the iPhone keyboard to speak instead of typing.</li>
+      </ul>
+
+      <h2 class="section">How your plan is calculated</h2>
+      <div class="method">
+        <p><b>Maintenance</b> uses the 2023 National Academies energy equations, built from doubly labelled water studies that measured what people actually burn. They replace the older “resting rate × activity factor” method.</p>
+        <p><b>Weight categories</b> use the Asian Indian cut-offs: overweight from BMI 23, obesity from BMI 25.</p>
+        <p><b>Loss rate</b> is capped at 1% of body weight a week, and daily calories never go below your resting burn (Mifflin-St Jeor) or 1,200 / 1,500 kcal.</p>
+        <p><b>Weight loss slows</b> as you get lighter, so the plan recalculates whenever you log a new weight. Expect a bigger drop in week one from water.</p>
+        <p><b>Food values</b> come from the Indian Nutrient Databank (2024, built on IFCT 2017), with USDA values for fried foods.</p>
+      </div>
+
+      <button class="btn danger wide" id="resetBtn">Erase all data</button>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-view="today" class="active"><svg><use href="#g-thali"/></svg>Today</button>
+    <button data-view="progress"><svg><use href="#g-trend"/></svg>Progress</button>
+    <button data-view="foods"><svg><use href="#g-leaf"/></svg>Foods</button>
+    <button data-view="you"><svg><use href="#g-scale"/></svg>Plan</button>
   </nav>
+
+  <!-- onboarding -->
+  <div id="onboard" class="onboard" hidden></div>
 
   <div id="sheetBackdrop" class="backdrop" hidden></div>
   <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></div>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" hidden role="status"></div>
 
   <script src="js/foods.js"></script>
   <script src="js/parser.js"></script>
+  <script src="js/plan.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

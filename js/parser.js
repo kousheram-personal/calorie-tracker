@@ -37,6 +37,7 @@ const Parser = (() => {
     peg: ["peg", "pegs"],
     pint: ["pint", "pints"],
     cone: ["cone", "cones"],
+    smallcup: ["smallcup", "smallcups"],
     tumbler: ["tumbler", "tumblers", "davara"]
   };
   const UNIT_LOOKUP = {};
@@ -48,7 +49,7 @@ const Parser = (() => {
   const GENERIC = {
     cup: 240, glass: 250, bowl: 200, katori: 150, plate: 300, tbsp: 15, tsp: 5, handful: 30,
     scoop: 30, can: 330, bottle: 500, packet: 50, slice: 30, square: 10, bar: 50, cube: 20,
-    fillet: 120, shot: 30, peg: 30, pint: 568, cone: 70, tumbler: 150
+    fillet: 120, shot: 30, peg: 30, pint: 568, cone: 70, tumbler: 150, smallcup: 60
   };
   const SIZE = { small: 0.7, mini: 0.5, medium: 1, regular: 1, normal: 1, large: 1.3, big: 1.3, jumbo: 1.6, huge: 1.6 };
   const FILLER = new Set([
@@ -62,7 +63,7 @@ const Parser = (() => {
     cup: "cup", slice: "slice", piece: "piece", bowl: "bowl", katori: "katori", plate: "plate",
     glass: "glass", scoop: "scoop", can: "can", bottle: "bottle", packet: "packet",
     handful: "handful", serving: "serving", bar: "bar", square: "square", cube: "cube",
-    fillet: "fillet", shot: "shot", peg: "peg", pint: "pint", cone: "cone", tumbler: "tumbler"
+    fillet: "fillet", shot: "shot", peg: "peg", pint: "pint", cone: "cone", tumbler: "tumbler", smallcup: "small cup"
   };
   const NO_PLURAL = new Set(["g", "kg", "ml", "l", "oz", "lb", "tbsp", "tsp"]);
 
@@ -89,7 +90,8 @@ const Parser = (() => {
   function split(text) {
     let s = " " + String(text || "").toLowerCase()
       .replace(/\b(0|zero|no)[\s-]*(cal|cals|calorie|calories|kcal)\b/g, "zerocal")
-      .replace(/sugar[\s-]*free/g, "sugar free") + " ";
+      .replace(/sugar[\s-]*free/g, "sugar free")
+      .replace(/\b(small|little|chinna)\s+(cup|cups|katori|katoris|bowl|bowls)\b/g, "smallcup") + " ";
     for (const p of protectedPhrases) {
       if (s.includes(p)) s = s.split(p).join(p.replace(/ (and|with) /g, " $1_ "));
     }
@@ -99,9 +101,17 @@ const Parser = (() => {
       .filter(Boolean);
   }
 
+  // Food names that contain numbers ("gobi 65") must not be read as a quantity
+  let digitPhrases = [];
+  const glue = p => p.replace(/\s+(\d+)/g, "n$1");
+  function protectDigits(s) {
+    for (const p of digitPhrases) if (s.includes(p)) s = s.split(p).join(glue(p));
+    return s;
+  }
+
   // Parse one item: quantity, unit, size and the remaining food words
   function parseItem(chunk) {
-    let s = chunk.toLowerCase()
+    let s = protectDigits(chunk.toLowerCase())
       .replace(/Ã‚Â½/g, " Ã‚Â½ ").replace(/Ã‚Â¼/g, " Ã‚Â¼ ").replace(/Ã‚Â¾/g, " Ã‚Â¾ ")
       .replace(/(\d)\s*\/\s*(\d)/g, "$1/$2")
       .replace(/(\d)([a-z]+)/g, "$1 $2")      // 200g -> 200 g, 2x -> 2 x
@@ -160,7 +170,8 @@ const Parser = (() => {
 
   // grams for a food given a parsed amount
   function grams(food, qty, unit, size) {
-    const q = qty == null ? 1 : qty;
+    // no amount typed: use the food's default portion (e.g. 3 tbsp chutney, 1 katori sambar)
+    const q = qty == null ? ((!unit || unit === food.d) ? (food.dq || 1) : 1) : qty;
     if (unit && WEIGHT[unit]) return q * WEIGHT[unit];
     let per;
     if (unit) per = food.u[unit] ?? ((unit === "piece" || unit === "serving") ? food.u[food.d] : GENERIC[unit]);
@@ -201,12 +212,17 @@ const Parser = (() => {
   function buildIndex(foods) {
     index = [];
     protectedPhrases = [];
+    digitPhrases = [];
     for (const f of foods) {
       for (const raw of [f.name, ...f.aliases]) {
         const r = " " + raw.toLowerCase().trim() + " ";
         if (/ (and|with) /.test(r.trim()) && !/ (and|with) $|^ (and|with) /.test(r)) protectedPhrases.push(r);
       }
-      const keys = new Set([f.name, ...f.aliases].map(norm).filter(Boolean));
+      for (const raw of [f.name, ...f.aliases]) {
+        const r = raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+        if (/[a-z]\s+\d/.test(r)) digitPhrases.push(r);
+      }
+      const keys = new Set([f.name, ...f.aliases].map(a => norm(protectDigits(a.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim()))).filter(Boolean));
       for (const k of keys) index.push({ key: k, tokens: k.split(" "), food: f });
     }
   }
@@ -228,7 +244,7 @@ const Parser = (() => {
 
   // returns { food, score, alts: [food...] }
   function match(query, learned) {
-    const q = norm(query);
+    const q = norm(protectDigits(String(query).toLowerCase()));
     if (!q) return { food: null, score: 0, alts: [] };
     if (learned && learned[q]) {
       const hit = index.find(e => e.food.id === learned[q]);
@@ -251,7 +267,7 @@ const Parser = (() => {
   }
 
   function search(query, limit = 30) {
-    const q = norm(query);
+    const q = norm(protectDigits(String(query).toLowerCase()));
     if (!q) return [];
     const qt = q.split(" ");
     const best = new Map();
