@@ -40,10 +40,10 @@
       </div>
       <dl class="leaf-stats">
         <div><dt id="leftLabel">Left today</dt><dd id="kcalLeft">2,000</dd></div>
-        <div><dt>Protein</dt><dd><span id="valP">0</span><small id="goalPtxt">/ 100 g</small></dd></div>
         <div><dt>Carbs</dt><dd><span id="valC">0</span><small id="goalCtxt">/ 250 g</small></dd></div>
         <div><dt>Fat</dt><dd><span id="valF">0</span><small id="goalFtxt">/ 65 g</small></dd></div>
       </dl>
+      <div class="nbars" id="nbars"></div>
       <p class="leaf-note" id="dayNote"></p>
     </header>
 
@@ -60,7 +60,8 @@
           <button type="button" role="radio" data-meal="snack">Snacks</button>
           <button type="button" role="radio" data-meal="dinner">Dinner</button>
         </div>
-        <div id="recentChips" class="quick"></div>
+        <div id="savedChips" class="quick saved" aria-label="Saved meals"></div>
+        <div id="recentChips" class="quick" aria-label="Recent foods"></div>
       </form>
 
       <div id="pending"></div>
@@ -86,6 +87,18 @@
       <div id="weightChart" class="chart"></div>
       <p class="muted small" id="weightNote"></p>
 
+      <div class="week-head">
+        <button class="nav-btn light" id="prevWeek" aria-label="Previous week"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="weekLabel">This week</h2>
+        <button class="nav-btn light" id="nextWeek" aria-label="Next week"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+      <p class="week-key"><i class="dot hit"></i>protein <i class="dot fb hit"></i>fibre: solid = target, ring = minimum, faint = below minimum</p>
+      <div class="ledger" id="weekSummary"></div>
+
+      <h2 class="section">Week by week</h2>
+      <div id="weeksTable"></div>
+
       <h2 class="section">Calories, last 14 days</h2>
       <div id="chart" class="chart"></div>
       <div class="stats" id="stats"></div>
@@ -103,6 +116,11 @@
       <div class="row-gap">
         <button class="btn" id="addCustomBtn">Add my own food</button>
         <button class="btn" id="onlineBtn">Search online</button>
+      </div>
+      <div id="savedMealsBox">
+        <div class="section-row"><h2 class="section">Saved meals</h2><button class="link-btn" id="newMealBtn">New meal</button></div>
+        <div id="savedMealsList"></div>
+        <h2 class="section">All foods</h2>
       </div>
       <div id="foodList"></div>
     </div>
@@ -122,6 +140,7 @@
         <label class="field"><span>Protein (g)</span><input type="number" id="goalP" inputmode="numeric" min="0"></label>
         <label class="field"><span>Carbs (g)</span><input type="number" id="goalC" inputmode="numeric" min="0"></label>
         <label class="field"><span>Fat (g)</span><input type="number" id="goalF" inputmode="numeric" min="0"></label>
+        <label class="field"><span>Fibre (g)</span><input type="number" id="goalFb" inputmode="numeric" min="0"></label>
         <button class="btn primary wide" type="submit">Save targets</button>
       </form>
 
@@ -138,6 +157,7 @@
         <li>Separate foods with commas or “and”: <i>2 chapati with kurma, 1 katori curd</i></li>
         <li>No amount means the usual portion: sambar is 1 katori, chutney 3 tbsp, oil 2 tsp.</li>
         <li>Amounts in any form: <i>small cup chutney, 200g paneer, half cup rice, 1 scoop whey with 300ml milk</i></li>
+        <li>Save a meal you repeat (tap “Save” next to it on Today). Then tap it above the food box, or type its name: <i>usual breakfast</i>.</li>
         <li>Tap a logged item to change its amount or swap the food. Corrections are remembered.</li>
         <li>Use the microphone on the iPhone keyboard to speak instead of typing.</li>
       </ul>
@@ -145,6 +165,8 @@
       <h2 class="section">How your plan is calculated</h2>
       <div class="method">
         <p><b>Maintenance</b> uses the 2023 National Academies energy equations, built from doubly labelled water studies that measured what people actually burn. They replace the older “resting rate × activity factor” method.</p>
+        <p><b>Protein</b> has a floor of 0.83 g per kg (the ICMR-NIN 2020 allowance for Indian adults) and a target set by how you train: 1.6 g/kg with strength training, where muscle gain levels off in a 2018 meta-analysis of 49 trials, and 2.0 g/kg while losing weight to protect muscle. Weight above BMI 25 isn’t counted.</p>
+        <p><b>Fibre</b> target is 20 g per 1,000 kcal (ICMR-NIN 2020: 40 g per 2,000 kcal), with a floor of 25 g a day (WHO 2023). Values come from IFCT 2017 / INDB, and USDA where those have none.</p>
         <p><b>Weight categories</b> use the Asian Indian cut-offs: overweight from BMI 23, obesity from BMI 25.</p>
         <p><b>Loss rate</b> is capped at 1% of body weight a week, and daily calories never go below your resting burn (Mifflin-St Jeor) or 1,200 / 1,500 kcal.</p>
         <p><b>Weight loss slows</b> as you get lighter, so the plan recalculates whenever you log a new weight. Expect a bigger drop in week one from water.</p>

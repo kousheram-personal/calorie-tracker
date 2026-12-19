@@ -10,7 +10,14 @@
 //   overweight from BMI 23, obesity from BMI 25.
 // Weight change: ~7,700 kcal per kg for the early phase. Weight loss slows as weight falls
 //   (Hall et al., Lancet 2011), so the plan is recalculated every time a new weight is logged.
-// Protein: 1.6 g/kg (reference weight) while losing, to protect muscle; 1.2 g/kg otherwise.
+// Protein (per kg of reference weight = current weight, capped at the weight for BMI 25):
+//   minimum 0.83 g/kg, the ICMR-NIN 2020 RDA for Indian adults.
+//   target: strength training 1.6 g/kg, where muscle gain plateaus in the Morton et al. 2018
+//   meta-analysis (BJSM, 49 trials), raised to 2.0 g/kg in a calorie deficit to protect muscle
+//   (ISSN position stand 2017: 1.4-2.0 g/kg for exercising people, higher when dieting).
+//   cardio or sport 1.4 (1.6 when losing); no regular exercise 1.2 (1.6 when losing).
+// Fibre: target 20 g per 1,000 kcal eaten (ICMR-NIN 2020: 40 g per 2,000 kcal);
+//   minimum 25 g a day (WHO 2023 carbohydrate guideline, naturally occurring fibre).
 const Plan = (() => {
   const EER = {
     male: {
@@ -40,6 +47,15 @@ const Plan = (() => {
     { kg: 0.75, name: "Faster", desc: "Needs discipline" },
     { kg: 1, name: "Aggressive", desc: "Short term only" }
   ];
+
+  const TRAINING = [
+    { id: "strength", name: "Strength training", desc: "Weights or bodyweight workouts, 2 or more days a week." },
+    { id: "cardio", name: "Cardio or sport", desc: "Running, cycling, swimming, badminton, yoga… most weeks." },
+    { id: "none", name: "No regular workouts", desc: "Walking and daily life only." }
+  ];
+  const PROTEIN_PER_KG = { strength: [1.6, 2.0], cardio: [1.4, 1.6], none: [1.2, 1.6] };  // [not losing, losing]
+  const PROTEIN_MIN_PER_KG = 0.83;
+  const FIBRE_PER_1000 = 20, FIBRE_MIN = 25;
 
   const KCAL_PER_KG = 7700;
 
@@ -94,16 +110,21 @@ const Plan = (() => {
     kcal = r10(kcal);
 
     const refKg = Math.min(p.weightKg, weightAtBmi(25, p.heightCm));
-    const protein = Math.round(refKg * (goal === "lose" ? 1.6 : goal === "gain" ? 1.6 : 1.2));
+    const perKg = PROTEIN_PER_KG[p.training] || PROTEIN_PER_KG.none;
+    const protein = Math.round(refKg * perKg[goal === "lose" ? 1 : 0]);
+    const proteinMin = Math.round(refKg * PROTEIN_MIN_PER_KG);
+    const fibre = Math.max(FIBRE_MIN, Math.round(kcal / 1000 * FIBRE_PER_1000));
     const fat = Math.round(kcal * 0.25 / 9);
     const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
 
     return {
       goal, maintenance: r10(maint), resting: r10(rest), floor: r10(floor), kcal, pace, limited,
-      protein, carbs, fat, bmi: bmi(p.weightKg, p.heightCm), category: bmiCategory(bmi(p.weightKg, p.heightCm)),
+      protein, proteinMin, fibre, fibreMin: FIBRE_MIN, carbs, fat, bmi: bmi(p.weightKg, p.heightCm), category: bmiCategory(bmi(p.weightKg, p.heightCm)),
       healthy: healthyRange(p.heightCm), target
     };
   }
+
+  const fibreFor = kcal => Math.max(FIBRE_MIN, Math.round(kcal / 1000 * FIBRE_PER_1000));
 
   // Week-by-week projection; the plan is re-run at each new weight (as the app does when you log weight)
   function project(p) {
@@ -122,5 +143,5 @@ const Plan = (() => {
     return { weeks: w, points };
   }
 
-  return { compute, project, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, ACTIVITY, PACES, KCAL_PER_KG };
+  return { compute, project, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, PACES, KCAL_PER_KG, FIBRE_MIN };
 })();

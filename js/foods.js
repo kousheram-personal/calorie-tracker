@@ -10,6 +10,7 @@
 //  - Tea and coffee are computed from a typical home cup (milk + sugar or zero-cal sweetener).
 //
 // Format: [name, aliases separated by |, kcal, protein g, carbs g, fat g, {unit: grams per unit}, default unit, default quantity]
+// Dietary fibre (g per 100 g) is in FIBRE below, keyed by name: IFCT 2017 / INDB where listed, USDA FoodData Central otherwise.
 const FOOD_DB = [
   // ---------- Tiffin: idli, dosa & co ----------
   ["Idli", "idly|iddli|plain idli|mini idli", 140, 4.6, 28.5, 0.4, {piece: 40, plate: 160}, "piece", 1],
@@ -129,7 +130,15 @@ const FOOD_DB = [
 
   // ---------- Breakfast staples ----------
   ["Oats (dry)", "oats|rolled oats|quaker oats|instant oats", 389, 17, 66, 7, {cup: 81, tbsp: 5, serving: 40, scoop: 40}, "serving", 1],
-  ["Oats porridge", "oatmeal|porridge|oats with milk|masala oats|oats kanji", 85, 3.5, 13, 2.2, {cup: 234, bowl: 250}, "bowl", 1],
+  ["Oats porridge", "oatmeal|porridge|oats with milk|oats kanji|oats porridge with milk", 85, 3.5, 13, 2.2, {cup: 234, bowl: 250}, "bowl", 1],
+  ["Oats with water", "oats in water|plain oats|oats cooked in water|oatmeal with water", 71, 2.5, 12, 1.5, {cup: 234, bowl: 250}, "bowl", 1],
+  ["Overnight oats", "overnight oat|soaked oats|oats with curd|oats and fruit", 120, 5, 17, 3.5, {bowl: 250, cup: 240, jar: 250}, "bowl", 1],
+  ["Masala oats (packet)", "masala oats|saffola oats|saffola masala oats|instant masala oats", 390, 10, 64, 9, {packet: 39, bowl: 39}, "packet", 1],
+  ["Oats upma", "oats uppittu|oats khichdi|vegetable oats", 120, 3.5, 17, 4.5, {bowl: 200, cup: 180, katori: 150}, "bowl", 1],
+  ["Oats idli", "oats idly", 130, 5, 21, 2.5, {piece: 45}, "piece", 1],
+  ["Oats dosa", "oats dosai|instant oats dosa", 170, 5, 24, 6, {piece: 80}, "piece", 1],
+  ["Steel cut oats (dry)", "steel cut oats|irish oats", 375, 12.5, 67, 6.3, {serving: 40, cup: 160, tbsp: 10}, "serving", 1],
+  ["Oat milk", "oats milk", 45, 1, 6.6, 1.5, {glass: 250, cup: 200}, "glass", 1],
   ["Ragi malt", "ragi kanji|ragi java|ragi porridge|ragi ambali|kanji", 70, 2, 13, 1.2, {glass: 250, cup: 200, bowl: 250}, "glass", 1],
   ["Ragi mudde", "ragi ball|ragi sangati|ragi kali|finger millet ball", 160, 4, 34, 0.8, {piece: 150}, "piece", 1],
   ["Cornflakes", "corn flakes|cereal|chocos|breakfast cereal", 357, 7.5, 84, 0.4, {cup: 28, bowl: 30}, "bowl", 1],
@@ -211,15 +220,28 @@ const FOOD_DB = [
   ["Raisins", "kishmish|raisin|dry grapes|ularntha thratchai", 299, 3.1, 79, 0.5, {tbsp: 9, handful: 30}, "tbsp", 1],
   ["Fruit salad", "mixed fruit|fruit bowl|fruits|cut fruits", 55, 0.6, 14, 0.2, {bowl: 200, cup: 150}, "bowl", 1],
 
+  // ---------- Dry fruits ----------
+  ["Dry fruit mix", "dry fruits|dry fruit|dryfruits|mixed dry fruits|dry fruits and nuts|dry fruit and nuts", 480, 12, 45, 30, {handful: 30, tbsp: 10}, "handful", 1],
+  ["Dried figs", "anjeer|anjir|fig|figs|dry fig|dry figs|dried fig", 249, 3.3, 64, 0.9, {piece: 8.5, handful: 40}, "piece", 1],
+  ["Dried apricots", "apricot|apricots|khubani|khurmani|dry apricot|dried apricot", 241, 3.4, 63, 0.5, {piece: 7, handful: 40}, "piece", 1],
+  ["Prunes", "prune|dried plum|dried plums", 240, 2.2, 64, 0.4, {piece: 9.5, handful: 40}, "piece", 1],
+  ["Dried cranberries", "cranberry|cranberries|dry cranberries|craisins", 308, 0.2, 83, 1.4, {tbsp: 10, handful: 30}, "tbsp", 1],
+  ["Black raisins", "black kishmish|kali kishmish|munakka|black raisin|dry black grapes", 300, 3, 79, 0.5, {tbsp: 9, handful: 30, piece: 2}, "tbsp", 1],
+  ["Dry dates", "kharik|chuara|chhuhara|dry khajur|dried dates|uttatti", 317, 2.5, 75, 0.4, {piece: 5, handful: 30}, "piece", 1],
+  ["Dry coconut", "kopra|copra|kobbari|dry kobbari|desiccated coconut|dessicated coconut|coconut powder", 660, 6.9, 24, 65, {tbsp: 5, piece: 10, handful: 25}, "tbsp", 1],
+  ["Dry fruit laddu", "dry fruit ladoo|dates laddu|khajur laddu|energy balls|dates and nuts ball", 400, 8, 50, 20, {piece: 30}, "piece", 1],
+
   // ---------- Nuts & seeds ----------
   ["Almonds", "almond|badam|soaked almonds", 579, 21, 22, 50, {piece: 1.2, handful: 28}, "handful", 1],
   ["Cashews", "cashew|kaju|mundiri", 553, 18, 30, 44, {piece: 1.6, handful: 28}, "handful", 1],
   ["Walnuts", "walnut|akhrot", 654, 15, 14, 65, {piece: 4, handful: 28}, "handful", 1],
   ["Peanuts", "peanut|groundnut|groundnuts|kadalai|kadalekai|verkadalai|roasted peanuts|boiled peanuts", 567, 26, 16, 49, {handful: 28, tbsp: 9, cup: 146}, "handful", 1],
   ["Pistachios", "pista|pistachio", 560, 20, 28, 45, {handful: 28, piece: 0.7}, "handful", 1],
-  ["Mixed nuts", "nuts|dry fruits|trail mix", 600, 17, 22, 52, {handful: 28}, "handful", 1],
+  ["Mixed nuts", "nuts|trail mix|mixed nuts and seeds", 600, 17, 22, 52, {handful: 28}, "handful", 1],
   ["Chia seeds", "chia|sabja|sabja seeds|basil seeds", 486, 17, 42, 31, {tbsp: 12, tsp: 4}, "tbsp", 1],
   ["Flax seeds", "flaxseed|alsi|agase", 534, 18, 29, 42, {tbsp: 10, tsp: 3}, "tbsp", 1],
+  ["Hazelnuts", "hazelnut|filberts", 628, 15, 17, 61, {handful: 28, piece: 1.4}, "handful", 1],
+  ["Sunflower seeds", "sunflower seed", 584, 21, 20, 51, {tbsp: 9, handful: 28}, "tbsp", 1],
   ["Pumpkin seeds", "pumpkin seed", 559, 30, 11, 49, {tbsp: 9, handful: 28}, "tbsp", 1],
 
   // ---------- Tea & coffee (home cup: tea 150 ml, filter coffee 120 ml) ----------
@@ -252,3 +274,44 @@ const FOOD_DB = [
   ["Ketchup", "tomato ketchup|tomato sauce", 112, 1.7, 27, 0.1, {tbsp: 17, tsp: 6}, "tbsp", 1],
   ["Mayonnaise", "mayo|veg mayo|eggless mayonnaise", 450, 1, 6, 46, {tbsp: 14, tsp: 5}, "tbsp", 1]
 ];
+
+// Dietary fibre, g per 100 g as eaten. Foods not listed have none (milk, curd, paneer, whey, oil, sugar, tea, coffee...).
+const FIBRE = {
+  "Idli": 1.5, "Rava idli": 1.2, "Plain dosa": 1.8, "Masala dosa": 2, "Onion dosa": 1.9, "Ghee roast dosa": 1.6,
+  "Rava dosa": 1.3, "Set dosa": 1.6, "Neer dosa": 0.6, "Pesarattu": 3.5, "Adai": 4, "Uttapam": 2.2, "Appam": 0.8,
+  "Idiyappam": 0.8, "Puttu": 1.5, "Paddu": 1.6, "Upma": 1.6, "Poha": 1.5, "Pongal": 1.5, "Medu vada": 3,
+  "Masala vada": 4.5, "Sambar vada": 2.5, "Curd vada": 1.8,
+  "Chapati": 4.9, "Tandoori roti": 4.5, "Puri": 3, "Parotta": 1.8, "Bread": 2.7, "Brown bread": 6, "Bun": 2.2,
+  "White rice (cooked)": 0.4, "Brown rice (cooked)": 1.8, "Curd rice": 0.5, "Sambar rice": 1.6, "Rasam rice": 0.7,
+  "Bisi bele bath": 2.2, "Lemon rice": 1, "Tamarind rice": 1.2, "Tomato rice": 1.2, "Coconut rice": 1.8,
+  "Vegetable pulao": 1.2, "Veg biryani": 1.4, "Veg fried rice": 1, "Khichdi": 2,
+  "Sambar": 2.4, "Rasam": 0.6, "Vegetable kurma": 2.2, "Vegetable curry": 2.4, "Poriyal / thoran": 3, "Kootu": 3,
+  "Avial": 2.8, "Potato fry": 2, "Potato masala": 1.6, "Mor kuzhambu": 0.6, "Kara kuzhambu": 1.8, "Dal (cooked)": 2.6,
+  "Paneer butter masala": 1.2, "Paneer butter masala (restaurant)": 1, "Paneer bhurji": 1.2, "Palak paneer": 1.8,
+  "Keerai masiyal": 2.8, "Channa masala": 5.5, "Gobi manchurian": 2, "Veg noodles": 1.4, "Instant noodles": 2.5, "Pasta": 1.5,
+  "Coconut chutney": 5.5, "Tomato chutney": 1.8, "Mint / coriander chutney": 2.5, "Peanut chutney": 3.5, "Idli podi": 10,
+  "Pickle": 2, "Papad": 10, "Raita": 0.4, "Green salad": 1.5,
+  "Badam milk": 0.3, "Milkshake": 0.5, "Ice cream": 0.5,
+  "Soy chunks (dry)": 13, "Tofu": 1, "Sundal": 6, "Chickpeas (boiled)": 7.6, "Moong sprouts": 1.8, "Rajma (boiled)": 6.4,
+  "Peanut butter": 6, "Protein bar": 7,
+  "Oats (dry)": 10.6, "Oats porridge": 1.7, "Oats with water": 1.7, "Overnight oats": 2.2, "Masala oats (packet)": 9,
+  "Oats upma": 2.5, "Oats idli": 2.8, "Oats dosa": 3, "Steel cut oats (dry)": 10, "Oat milk": 0.8,
+  "Ragi malt": 1.5, "Ragi mudde": 2.5, "Cornflakes": 3, "Muesli": 7, "Veg sandwich": 2.5,
+  "Bajji": 2, "Pakoda": 3.5, "Bonda": 2, "Murukku": 3, "Mixture": 6, "Banana chips": 4, "Samosa": 2.5, "Puffs": 1.2,
+  "Pani puri": 2.5, "Masala puri": 3, "Samosa chaat": 3.5, "Bhel puri": 3, "Sev puri": 3, "Dahi puri": 2.2,
+  "Corn chaat": 2.4, "Churumuri": 2.5, "Puffed rice": 1.7, "Biscuit": 2, "Rusk": 2.5, "Popcorn": 10, "Makhana": 7,
+  "Roasted chana": 15,
+  "Payasam": 0.4, "Sweet pongal": 1, "Kesari": 0.8, "Mysore pak": 2, "Ladoo": 2, "Jalebi": 0.3, "Gulab jamun": 0.4,
+  "Barfi": 1, "Holige": 3, "Cake": 1, "Chocolate": 3,
+  "Potato (boiled)": 1.8, "Sweet potato": 3, "Sweet corn": 2.4, "Cucumber": 0.5, "Carrot": 2.8, "Tomato": 1.2,
+  "Onion": 1.7, "Broccoli": 2.6, "Mushrooms": 1, "Green peas": 5.1, "Vegetable soup": 1,
+  "Banana": 2.6, "Small banana (elaichi)": 2.6, "Apple": 2.4, "Orange": 2.4, "Mango": 1.6, "Papaya": 1.7, "Guava": 5.4,
+  "Grapes": 0.9, "Watermelon": 0.4, "Muskmelon": 0.9, "Pineapple": 1.4, "Pomegranate": 4, "Chikoo": 5.3,
+  "Jackfruit": 1.5, "Custard apple": 4.4, "Pear": 3.1, "Kiwi": 3, "Strawberries": 2, "Dates": 8, "Raisins": 3.7,
+  "Fruit salad": 1.8,
+  "Dry fruit mix": 6, "Dried figs": 9.8, "Dried apricots": 7.3, "Prunes": 7.1, "Dried cranberries": 5.3,
+  "Black raisins": 4, "Dry dates": 8.7, "Dry coconut": 16, "Dry fruit laddu": 6,
+  "Almonds": 12.5, "Cashews": 3.3, "Walnuts": 6.7, "Peanuts": 8.5, "Pistachios": 10.6, "Mixed nuts": 8,
+  "Hazelnuts": 9.7, "Sunflower seeds": 8.6, "Chia seeds": 34, "Flax seeds": 27, "Pumpkin seeds": 6,
+  "Health drink with milk": 0.3, "Coconut water": 1.1, "Fruit juice": 0.2, "Honey": 0.2, "Jam": 1, "Ketchup": 0.3
+};
