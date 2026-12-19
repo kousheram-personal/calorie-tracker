@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calorie Tracker</title>
+  <meta name="theme-color" content="#16a34a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Calories">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <button class="icon-btn" id="prevDay" aria-label="Previous day">â€¹</button>
+    <button class="date-btn" id="dateLabel">Today</button>
+    <button class="icon-btn" id="nextDay" aria-label="Next day">â€º</button>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section id="view-today" class="view active">
+      <div class="card summary">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="52" class="ring-bg"/>
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+          </svg>
+          <div class="ring-text">
+            <div class="big" id="kcalEaten">0</div>
+            <div class="small" id="kcalGoal">of 2000 kcal</div>
+          </div>
+        </div>
+        <div class="summary-side">
+          <div class="remaining"><span id="kcalLeft">2000</span><small id="leftLabel">kcal left</small></div>
+          <div class="macro"><span>Protein</span><div class="bar"><i id="barP"></i></div><b id="valP">0 g</b></div>
+          <div class="macro"><span>Carbs</span><div class="bar"><i id="barC"></i></div><b id="valC">0 g</b></div>
+          <div class="macro"><span>Fat</span><div class="bar"><i id="barF"></i></div><b id="valF">0 g</b></div>
+        </div>
+      </div>
+
+      <form class="card add" id="addForm" autocomplete="off">
+        <label for="foodInput" class="label">What did you eat?</label>
+        <textarea id="foodInput" rows="2" placeholder="e.g. 3 idli, sambar, filter coffee"></textarea>
+        <div class="add-row">
+          <select id="mealSelect" aria-label="Meal">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+            <option value="snack">Snack</option>
+          </select>
+          <button type="submit" class="btn primary">Add</button>
+        </div>
+        <div id="recentChips" class="chips"></div>
+      </form>
+
+      <div id="pending"></div>
+      <div id="meals"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <h2>Last 14 days</h2>
+        <div id="chart"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- FOODS -->
+    <section id="view-foods" class="view">
+      <div class="card">
+        <input type="search" id="foodSearch" placeholder="Search foodsâ€¦">
+        <div class="row-gap">
+          <button class="btn" id="addCustomBtn">+ Add my own food</button>
+          <button class="btn" id="onlineBtn">Search online</button>
+        </div>
+      </div>
+      <div id="foodList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <form class="card" id="settingsForm">
+        <h2>Daily goals</h2>
+        <label class="field"><span>Calories (kcal)</span><input type="number" id="goalKcal" inputmode="numeric" min="500" max="10000"></label>
+        <label class="field"><span>Protein (g)</span><input type="number" id="goalP" inputmode="numeric" min="0"></label>
+        <label class="field"><span>Carbs (g)</span><input type="number" id="goalC" inputmode="numeric" min="0"></label>
+        <label class="field"><span>Fat (g)</span><input type="number" id="goalF" inputmode="numeric" min="0"></label>
+        <button class="btn primary" type="submit">Save goals</button>
+      </form>
+      <div class="card">
+        <h2>Backup</h2>
+        <p class="muted">Your data is stored only on this device. Export a backup now and then.</p>
+        <div class="row-gap">
+          <button class="btn" id="exportBtn">Export backup</button>
+          <label class="btn" for="importFile">Import backup</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tips</h2>
+        <ul class="muted tips">
+          <li>Separate foods with commas or â€œandâ€: <i>2 chapati with kurma, 1 katori curd</i></li>
+          <li>Amounts work in many forms: <i>200g paneer, half cup rice, 1 scoop whey with 300ml milk, large banana</i></li>
+          <li>Tap any logged item to change the amount or the food.</li>
+          <li>If a food isnâ€™t found, search online or enter it once. Itâ€™s remembered after that.</li>
+          <li>Use the microphone on your iPhone keyboard to speak instead of typing.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <button class="btn danger" id="resetBtn">Erase all data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-view="today" class="active"><span>ðŸ½ï¸</span>Today</button>
+    <button data-view="history"><span>ðŸ“Š</span>History</button>
+    <button data-view="foods"><span>ðŸ¥—</span>Foods</button>
+    <button data-view="settings"><span>âš™ï¸</span>Settings</button>
+  </nav>
+
+  <div id="sheetBackdrop" class="backdrop" hidden></div>
+  <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/foods.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
