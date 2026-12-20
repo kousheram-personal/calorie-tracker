@@ -63,6 +63,7 @@ Everything runs on the phone with plain rules and formulas: no AI, no API keys, 
 
 ## How the numbers are calculated
 - **Maintenance:** 2023 National Academies energy equations (Dietary Reference Intakes for Energy), derived from doubly labelled water data. Coefficients as published by Health Canada.
+- **Activity mix:** you pick your type of day (desk, housework, on your feet, physical work), daily steps and workouts (minutes, days a week, intensity). These add up to an activity level (PAL), and maintenance is blended between the two nearest equation levels.
 - **Safety floor:** never below resting energy (Mifflin-St Jeor) or 1,200 kcal for women / 1,500 kcal for men.
 - **BMI categories:** Asian Indian cut-offs (overweight from 23, obesity from 25).
 - **Pace:** 0.25 to 1 kg a week, capped at 1% of body weight. About 7,700 kcal per kg. The plan recalculates at every weigh-in because loss slows as weight falls (Hall et al., 2011).

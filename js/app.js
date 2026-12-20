@@ -167,7 +167,7 @@
   let adaptMemo = null;
   function adaptiveInfo() {
     if (!profile) return null;
-    const key = `${todayKey()}|${verPast}|${verW}|${profile.sex}${profile.age}${profile.heightCm}${profile.weightKg}${profile.activity}`;
+    const key = `${todayKey()}|${verPast}|${verW}|${profile.sex}${profile.age}${profile.heightCm}${profile.weightKg}${profile.activity}${JSON.stringify(profile.act || "")}`;
     if (adaptMemo && adaptMemo.key === key) return adaptMemo.val;
     const formula = Plan.maintenance(profile);
     const t = todayKey();
@@ -1023,7 +1023,7 @@
         ? `<div class="rung"><span>From your logs (${ad.confidence} confidence)</span><b>${num(Math.round(ad.est / 10) * 10)}</b></div>`
         : "";
       $("#planSummary").innerHTML = `<div class="plan-card">
-        <div class="who">${profile.sex === "male" ? "Male" : "Female"}, ${profile.age} years, ${Math.round(profile.heightCm)} cm, ${kgf(profile.weightKg)} kg, ${ACT_NAME[profile.activity].toLowerCase()}</div>
+        <div class="who">${profile.sex === "male" ? "Male" : "Female"}, ${profile.age} years, ${Math.round(profile.heightCm)} cm, ${kgf(profile.weightKg)} kg, ${esc(Plan.actComplete(profile.act) ? Plan.describeAct(profile.act) : (ACT_NAME[profile.activity] || "lightly active").toLowerCase())}</div>
         <div class="plan-ladder">
           <div class="rung"><span>Maintenance, formula</span><b>${num(pl.formulaMaint)}</b></div>
           ${adLine}
@@ -1125,6 +1125,7 @@
       i: 0, hUnit: "cm",
       d: Object.assign({ sex: null, age: null, heightCm: null, weightKg: null, activity: null, training: null, targetKg: null, pace: 0.5 }, profile || {})
     };
+    ob.d.act = Object.assign({ day: null, steps: null, wMin: null, wDays: null, wInt: null }, ob.d.act || {});
     const lw = latestWeight();
     if (lw) ob.d.weightKg = lw.kg;
     $("#onboard").hidden = false;
@@ -1139,7 +1140,7 @@
   function finishOnboarding() {
     const d = ob.d;
     const first = !profile;
-    profile = { sex: d.sex, age: +d.age, heightCm: +d.heightCm, weightKg: +d.weightKg, activity: d.activity, training: d.training || "none", targetKg: +d.targetKg, pace: +d.pace || 0.5 };
+    profile = { sex: d.sex, age: +d.age, heightCm: +d.heightCm, weightKg: +d.weightKg, activity: Plan.activityId(d.act), act: { ...d.act }, training: d.training || "none", targetKg: +d.targetKg, pace: +d.pace || 0.5 };
     const lw = latestWeight();
     if (!lw || Math.abs(lw.kg - profile.weightKg) > 0.05) { weights[todayKey()] = profile.weightKg; verW++; }
     settings.manual = false;
@@ -1207,9 +1208,27 @@
       valid = kg >= 30 && kg <= 300;
     }
     if (step === "activity") {
-      body = `<h1>How active is a normal week?</h1><p class="lede">If you’re between two, pick the lower one. Most people overestimate this.</p>
-        <div class="ob-choices">${Plan.ACTIVITY.map(a => `<button class="ob-choice" data-set="activity" data-val="${a.id}" aria-pressed="${d.activity === a.id}"><b>${a.name}</b><span>${a.desc}</span></button>`).join("")}</div>`;
-      valid = !!d.activity;
+      const a = d.act;
+      const chip = (k, v, label) => `<button class="ob-chip" data-set="act.${k}" data-val="${v}" aria-pressed="${a[k] === v}">${label}</button>`;
+      valid = Plan.actComplete(a);
+      let est = "";
+      if (valid) {
+        const v = Plan.pal(a), id = Plan.activityId(a);
+        est = `Activity level <b>${v.toFixed(2)}</b> (${ACT_NAME[id].toLowerCase()}), so you burn about <b>${num(Math.round(Plan.maintenance({ ...d, act: a }) / 10) * 10)} kcal</b> a day.`;
+      }
+      body = `<h1>What does a normal week look like?</h1><p class="lede">Mix and match. Your phone’s Health app shows your average daily steps.</p>
+        <h3 class="ob-q">Your day, outside workouts</h3>
+        <div class="ob-choices">${Plan.DAYS.map(x => `<button class="ob-choice" data-set="act.day" data-val="${x.id}" aria-pressed="${a.day === x.id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
+        <h3 class="ob-q">Steps on a normal day</h3>
+        <div class="ob-chips">${Plan.STEPS.map(([v, l]) => chip("steps", v, l)).join("")}</div>
+        <h3 class="ob-q">Workouts, per session</h3>
+        <div class="ob-chips">${Plan.WMIN.map(v => chip("wMin", v, v ? `${v} min` : "None")).join("")}</div>
+        ${a.wMin > 0 ? `<h3 class="ob-q">Days a week</h3>
+        <div class="ob-chips">${[1, 2, 3, 4, 5, 6, 7].map(v => chip("wDays", v, v)).join("")}</div>
+        <h3 class="ob-q">How hard</h3>
+        <div class="ob-choices">${Plan.WINT.map(x => `<button class="ob-choice" data-set="act.wInt" data-val="${x.id}" aria-pressed="${a.wInt === x.id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
+        <p class="ob-hint">If your workout is a walk or run your phone already counts in steps, count it once only.</p>` : ""}
+        <p class="ob-hint ob-est">${est}</p>`;
     }
     if (step === "training") {
       body = `<h1>Do you work out?</h1><p class="lede">This sets your protein target. Muscle needs more protein when you train, and more again while you’re eating less.</p>
@@ -1313,8 +1332,15 @@
     const b = ev.target.closest("button");
     if (!b || b.disabled) return;
     if (b.dataset.set) {
-      const k = b.dataset.set;
-      ob.d[k] = isNaN(+b.dataset.val) ? b.dataset.val : +b.dataset.val;
+      const k = b.dataset.set, v = isNaN(+b.dataset.val) ? b.dataset.val : +b.dataset.val;
+      if (k.startsWith("act.")) {
+        ob.d.act[k.slice(4)] = v;
+        const y = scrollY, sc = $("#onboard").scrollTop;   // keep your place on this long screen
+        renderOb();
+        $("#onboard").scrollTop = sc; scrollTo(0, y);
+        return;
+      }
+      ob.d[k] = v;
       renderOb();
       return;
     }

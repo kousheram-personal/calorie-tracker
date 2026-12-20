@@ -63,10 +63,57 @@ const Plan = (() => {
 
   const KCAL_PER_KG = 7700;
 
-  const maintenance = p => {
+  // Build-your-week activity. Each part adds to the physical activity level (PAL = daily burn / resting burn):
+  //   base 1.25: sleep, sitting, self-care and ~2,000 incidental steps.
+  //   steps: ~32 kcal net per 1,000 steps above 2,000 for an average adult, about 0.019 PAL each.
+  //   type of day: extra standing and moving beyond the steps already counted.
+  //   workouts: (METs - 1.3 sitting) x hours / 24, spread over the week (Compendium of Physical Activities 2024).
+  // The 2023 EER equations are given for four PAL bands (inactive <1.4, low 1.4-1.6, active 1.6-1.9,
+  // very active 1.9+); a mixed week is placed between the two nearest bands by straight-line blending.
+  const DAYS = [
+    { id: "sit", name: "Sitting most of the day", desc: "Desk or IT job, studying, driving.", add: 0 },
+    { id: "home", name: "Housework and cooking", desc: "Homemaker: cooking, cleaning, washing, looking after family.", add: 0.12 },
+    { id: "feet", name: "On your feet most of the day", desc: "Shop, teaching, nursing, salon.", add: 0.2 },
+    { id: "labour", name: "Physical work", desc: "Farm, construction, delivery, loading.", add: 0.45 }
+  ];
+  const STEPS = [[2, "Under 3k"], [4, "3–5k"], [6, "5–7k"], [8, "7–9k"], [10.5, "9–12k"], [14, "12k+"]];
+  const WMIN = [0, 30, 45, 60, 90, 120];
+  const WINT = [
+    { id: "light", name: "Light", desc: "Yoga, stretching, easy walk", met: 3 },
+    { id: "mod", name: "Moderate", desc: "Gym weights, cycling, brisk walk", met: 5 },
+    { id: "hard", name: "Hard", desc: "Running, HIIT, sports, swimming", met: 8 }
+  ];
+  const BANDS = [["inactive", 1.25], ["low", 1.5], ["active", 1.75], ["very", 2.1]];
+
+  function pal(a) {
+    if (!a) return null;
+    const day = DAYS.find(x => x.id === a.day);
+    let v = 1.25 + (day ? day.add : 0) + 0.019 * Math.max(0, (a.steps || 2) - 2);
+    const w = WINT.find(x => x.id === a.wInt);
+    if (a.wMin > 0 && w) v += (w.met - 1.3) * (a.wMin / 60) / 24 * Math.min(7, a.wDays || 0) / 7;
+    return Math.min(2.3, v);
+  }
+  const actComplete = a => !!a && !!a.day && a.steps != null && a.wMin != null && (a.wMin === 0 || (!!a.wDays && !!a.wInt));
+  const activityId = a => { const v = pal(a); return v < 1.4 ? "inactive" : v < 1.6 ? "low" : v < 1.9 ? "active" : "very"; };
+  function describeAct(a) {
+    const day = DAYS.find(x => x.id === a.day), st = STEPS.find(x => x[0] === a.steps), w = WINT.find(x => x.id === a.wInt);
+    return [day && day.name.toLowerCase(), st && `${st[1]} steps`,
+      a.wMin > 0 ? `${a.wMin} min ${w ? w.name.toLowerCase() + " " : ""}workouts ${a.wDays}×/wk` : "no workouts"].filter(Boolean).join(", ");
+  }
+
+  const eerFor = (p, id) => {
     const t = EER[p.sex] || EER.female;
-    const [a, b, c, d] = t[p.activity] || t.low;   // unknown values fall back, never crash
+    const [a, b, c, d] = t[id] || t.low;   // unknown values fall back, never crash
     return a + b * p.age + c * p.heightCm + d * p.weightKg;
+  };
+  const maintenance = p => {
+    if (!actComplete(p.act)) return eerFor(p, p.activity);
+    const v = Math.max(BANDS[0][1], Math.min(BANDS[3][1], pal(p.act)));
+    let i = 0;
+    while (i < 2 && v > BANDS[i + 1][1]) i++;
+    const [lo, plo] = BANDS[i], [hi, phi] = BANDS[i + 1];
+    const f = (v - plo) / (phi - plo);
+    return eerFor(p, lo) * (1 - f) + eerFor(p, hi) * f;
   };
   const restingKcal = p => 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === "male" ? 5 : -161);
   const bmi = (kg, cm) => kg / Math.pow(cm / 100, 2);
@@ -96,7 +143,7 @@ const Plan = (() => {
   // opts.delta: correction to the formula's maintenance from your own logs (adaptive)
   // opts.activity: use another activity level (workouts counted separately)
   function compute(p, opts = {}) {
-    const q = opts.activity ? { ...p, activity: opts.activity } : p;
+    const q = opts.activity ? { ...p, activity: opts.activity, act: null } : p;
     const maint = maintenance(q) + (opts.delta || 0);
     const rest = restingKcal(p);
     const floor = Math.max(rest, p.sex === "male" ? 1500 : 1200);
@@ -218,5 +265,5 @@ const Plan = (() => {
       blended: formula + weight * (est - formula) };
   }
 
-  return { compute, project, trend, trendAt, plateau, adaptive, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, PACES, KCAL_PER_KG, FIBRE_MIN };
+  return { compute, project, trend, trendAt, plateau, adaptive, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, DAYS, STEPS, WMIN, WINT, pal, actComplete, activityId, describeAct, PACES, KCAL_PER_KG, FIBRE_MIN };
 })();
