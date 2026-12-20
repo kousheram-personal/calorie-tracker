@@ -18,6 +18,10 @@
 //   cardio or sport 1.4 (1.6 when losing); no regular exercise 1.2 (1.6 when losing).
 // Fibre: target 20 g per 1,000 kcal eaten (ICMR-NIN 2020: 40 g per 2,000 kcal);
 //   minimum 25 g a day (WHO 2023 carbohydrate guideline, naturally occurring fibre).
+// Adaptive maintenance: energy balance. Over the last 4 weeks, average intake minus the change in body
+//   stores (weight trend slope x 7,700 kcal/kg) is what you actually burn. It is blended with the formula
+//   by how much data there is, and kept within 30% of the formula to guard against missed logging.
+// Weight trend: exponentially smoothed moving average (10% a day), so one salty dinner doesn't move the line.
 const Plan = (() => {
   const EER = {
     male: {
@@ -60,7 +64,8 @@ const Plan = (() => {
   const KCAL_PER_KG = 7700;
 
   const maintenance = p => {
-    const [a, b, c, d] = EER[p.sex][p.activity];
+    const t = EER[p.sex] || EER.female;
+    const [a, b, c, d] = t[p.activity] || t.low;   // unknown values fall back, never crash
     return a + b * p.age + c * p.heightCm + d * p.weightKg;
   };
   const restingKcal = p => 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === "male" ? 5 : -161);
@@ -87,9 +92,12 @@ const Plan = (() => {
 
   const r10 = n => Math.round(n / 10) * 10;
 
-  // Core calculation for one moment in time
-  function compute(p) {
-    const maint = maintenance(p);
+  // Core calculation for one moment in time.
+  // opts.delta: correction to the formula's maintenance from your own logs (adaptive)
+  // opts.activity: use another activity level (workouts counted separately)
+  function compute(p, opts = {}) {
+    const q = opts.activity ? { ...p, activity: opts.activity } : p;
+    const maint = maintenance(q) + (opts.delta || 0);
     const rest = restingKcal(p);
     const floor = Math.max(rest, p.sex === "male" ? 1500 : 1200);
     const target = p.targetKg ?? p.weightKg;
@@ -127,14 +135,14 @@ const Plan = (() => {
   const fibreFor = kcal => Math.max(FIBRE_MIN, Math.round(kcal / 1000 * FIBRE_PER_1000));
 
   // Week-by-week projection; the plan is re-run at each new weight (as the app does when you log weight)
-  function project(p) {
-    const start = compute(p);
+  function project(p, opts = {}) {
+    const start = compute(p, opts);
     if (start.goal === "maintain") return { weeks: 0, points: [{ w: 0, kg: p.weightKg }] };
     let kg = p.weightKg, w = 0;
     const points = [{ w: 0, kg }];
     const target = start.target;
     while (w < 156 && (start.goal === "lose" ? kg > target + 0.05 : kg < target - 0.05)) {
-      const c = compute({ ...p, weightKg: kg });
+      const c = compute({ ...p, weightKg: kg }, opts);
       if (c.pace <= 0) break;
       kg = start.goal === "lose" ? Math.max(target, kg - c.pace) : Math.min(target, kg + c.pace);
       w++;
@@ -143,5 +151,72 @@ const Plan = (() => {
     return { weeks: w, points };
   }
 
-  return { compute, project, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, PACES, KCAL_PER_KG, FIBRE_MIN };
+  // ---------- smoothed weight trend ----------
+  const DAY = 864e5;
+  const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+  // weights: {"2026-12-19": 78.4}. Returns [{k, kg, trend}] in date order.
+  function trend(weights) {
+    const ks = Object.keys(weights).sort();
+    let t = null, prev = null;
+    return ks.map(k => {
+      const kg = weights[k], n = dayNum(k);
+      t = t == null ? kg : t + (1 - Math.pow(0.9, n - prev)) * (kg - t);
+      prev = n;
+      return { k, kg, trend: t };
+    });
+  }
+  // trend value on a given day (carried forward from the last weigh-in on or before it)
+  function trendAt(series, k) {
+    let v = null;
+    for (const s of series) { if (s.k <= k) v = s.trend; else break; }
+    return v;
+  }
+  // Plateau: weigh-ins across the last 14+ days and the trend moved less than 0.25 kg.
+  function plateau(series, todayK, goal) {
+    if (goal === "maintain" || series.length < 4) return null;
+    const now = dayNum(todayK);
+    const recent = series.filter(s => now - dayNum(s.k) <= 21);
+    const first = series[0];
+    if (now - dayNum(first.k) < 14 || recent.length < 3) return null;
+    const last = series[series.length - 1];
+    if (now - dayNum(last.k) > 7) return null;            // no recent weigh-in: can't tell
+    const back = series.filter(s => now - dayNum(s.k) >= 14).pop();
+    if (!back) return null;
+    const change = last.trend - back.trend;
+    const days = dayNum(last.k) - dayNum(back.k);
+    if (days < 14) return null;
+    const stuck = goal === "lose" ? change > -0.25 : change < 0.25;
+    return stuck ? { days, change, kg: last.trend } : null;
+  }
+
+  // ---------- adaptive maintenance ----------
+  // days: [{k, kcal}] for complete logged days (not today), weights as above.
+  function adaptive(days, weights, todayK, formula) {
+    const now = dayNum(todayK);
+    const win = days.filter(d => now - dayNum(d.k) >= 1 && now - dayNum(d.k) <= 28 && d.kcal >= Math.max(800, formula * 0.45));
+    const ws = Object.keys(weights).sort().filter(k => now - dayNum(k) <= 31 && now - dayNum(k) >= 0);
+    const span = ws.length > 1 ? dayNum(ws[ws.length - 1]) - dayNum(ws[0]) : 0;
+    const need = [];
+    if (win.length < 14) need.push(`${14 - win.length} more full day${14 - win.length === 1 ? "" : "s"} of food logs`);
+    if (ws.length < 3) need.push(`${3 - ws.length} more weigh-in${3 - ws.length === 1 ? "" : "s"}`);
+    else if (span < 14) need.push(`weigh-ins at least 14 days apart (${Math.round(span)} so far)`);
+    const base = { ready: false, logged: win.length, weighIns: ws.length, span, need };
+    if (need.length) return base;
+    // least-squares slope of weight against day
+    const xs = ws.map(dayNum), ys = ws.map(k => weights[k]);
+    const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+    let sxy = 0, sxx = 0;
+    xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; });
+    const slope = sxx ? sxy / sxx : 0;                     // kg a day
+    const intake = win.reduce((a, d) => a + d.kcal, 0) / win.length;
+    const raw = intake - slope * KCAL_PER_KG;
+    const est = Math.min(formula * 1.3, Math.max(formula * 0.7, raw));
+    const score = Math.min(win.length / 28, 1) * 0.5 + Math.min(ws.length / 8, 1) * 0.25 + Math.min(span / 28, 1) * 0.25;
+    const confidence = score >= 0.8 ? "high" : score >= 0.6 ? "medium" : "low";
+    const weight = { high: 0.85, medium: 0.65, low: 0.4 }[confidence];
+    return { ...base, ready: true, intake, slopeWeek: slope * 7, raw, est, clamped: est !== raw, confidence, weight,
+      blended: formula + weight * (est - formula) };
+  }
+
+  return { compute, project, trend, trendAt, plateau, adaptive, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, PACES, KCAL_PER_KG, FIBRE_MIN };
 })();

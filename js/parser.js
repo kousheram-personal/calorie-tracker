@@ -79,9 +79,9 @@ const Parser = (() => {
     if (/^\.\d+$/.test(t)) return parseFloat(t);
     const fr = t.match(/^(\d+)\/(\d+)$/);
     if (fr && +fr[2] !== 0) return +fr[1] / +fr[2];
-    if (t === "Ã‚Â½") return 0.5;
-    if (t === "Ã‚Â¼") return 0.25;
-    if (t === "Ã‚Â¾") return 0.75;
+    if (t === "½") return 0.5;
+    if (t === "¼") return 0.25;
+    if (t === "¾") return 0.75;
     return null;
   }
 
@@ -112,11 +112,11 @@ const Parser = (() => {
   // Parse one item: quantity, unit, size and the remaining food words
   function parseItem(chunk) {
     let s = protectDigits(chunk.toLowerCase())
-      .replace(/Ã‚Â½/g, " Ã‚Â½ ").replace(/Ã‚Â¼/g, " Ã‚Â¼ ").replace(/Ã‚Â¾/g, " Ã‚Â¾ ")
+      .replace(/½/g, " ½ ").replace(/¼/g, " ¼ ").replace(/¾/g, " ¾ ")
       .replace(/(\d)\s*\/\s*(\d)/g, "$1/$2")
       .replace(/(\d)([a-z]+)/g, "$1 $2")      // 200g -> 200 g, 2x -> 2 x
       .replace(/\bx(\d)/g, "x $1")            // x2 -> x 2
-      .replace(/[^a-z0-9./Ã‚Â½Ã‚Â¼Ã‚Â¾\s]/g, " ");
+      .replace(/[^a-z0-9./½¼¾\s]/g, " ");
     let tokens = s.split(/\s+/).filter(Boolean);
     let qty = null, unit = null, size = 1, sizeWord = null;
 

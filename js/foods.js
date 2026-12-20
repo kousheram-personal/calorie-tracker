@@ -153,7 +153,7 @@ const FOOD_DB = [
   ["Mixture", "namkeen|madras mixture|kara mixture|bhujia|chivda|boondi", 520, 13, 45, 33, {handful: 30, cup: 70, bowl: 50}, "handful", 1],
   ["Banana chips", "kerala chips|nendran chips|chips|potato chips|lays|wafers", 520, 2.5, 58, 33, {handful: 30, packet: 50, cup: 50}, "handful", 1],
   ["Samosa", "", 290, 5, 32, 16, {piece: 85}, "piece", 1],
-  ["Puffs", "veg puff|curry puff|bakery puff", 330, 6, 32, 20, {piece: 80}, "piece", 1],
+  ["Puffs", "veg puff|veg curry puff|bakery puff", 330, 6, 32, 20, {piece: 80}, "piece", 1],
   // ---------- Chaat (one street plate; INDB lists bhel at 510 kcal/100 g by counting all frying oil, so these use standard recipe estimates) ----------
   ["Pani puri", "golgappa|gol gappa|panipuri|puchka|gup chup", 170, 3.5, 26, 6, {plate: 108, piece: 18}, "plate", 1],
   ["Masala puri", "masala poori|masalpuri|masal puri", 150, 4.5, 21, 5.5, {plate: 250, bowl: 200}, "plate", 1],
@@ -163,7 +163,7 @@ const FOOD_DB = [
   ["Dahi puri", "dahi poori|dahi batata puri", 155, 4.5, 21, 6, {plate: 180, piece: 30}, "plate", 1],
   ["Corn chaat", "masala corn|corn chat|sweet corn chaat", 120, 3.5, 22, 2.5, {cup: 150, bowl: 150}, "cup", 1],
   ["Churumuri", "masala puffed rice|jhal muri|jhalmuri|masala pori|kara pori|puffed rice chaat|churmuri|bhel (dry)", 250, 5, 42, 7, {plate: 80, bowl: 60, cup: 30}, "plate", 1],
-  ["Puffed rice", "murmura|pori|kurmura|mandakki|maramaralu|plain puffed rice|muri|moori", 380, 7, 84, 0.5, {cup: 14, bowl: 25, handful: 10}, "cup", 1],
+  ["Puffed rice", "murmura|pori|kurmura|mandakki|maramaralu|plain puffed rice|muri|moori", 380, 7, 84, 0.5, {cup: 14, katori: 20, bowl: 25, handful: 10}, "cup", 1],
   ["Biscuit", "biscuits|cookie|cookies|marie biscuit|marie|digestive|good day|parle g|bourbon|cream biscuit|oreo", 470, 7, 68, 19, {piece: 8, packet: 60}, "piece", 1],
   ["Rusk", "toast rusk|cake rusk", 410, 11, 72, 8, {piece: 15}, "piece", 1],
   ["Popcorn", "pop corn|butter popcorn", 450, 7, 55, 24, {cup: 11, bowl: 30, packet: 50}, "cup", 1],
@@ -181,7 +181,7 @@ const FOOD_DB = [
   ["Rasgulla", "rasagola|rosogolla|rasmalai", 150, 3, 32, 1.5, {piece: 50}, "piece", 1],
   ["Barfi", "burfi|kaju katli|peda|milk peda|milk sweet|palkova|coconut burfi", 420, 8, 55, 19, {piece: 30}, "piece", 1],
   ["Holige", "obbattu|poli|bobbatlu|puran poli", 300, 6, 50, 9, {piece: 70}, "piece", 1],
-  ["Cake", "pastry|chocolate cake|birthday cake|brownie|muffin|cupcake", 371, 5, 50, 17, {slice: 80, piece: 80}, "slice", 1],
+  ["Eggless cake", "cake|pastry|chocolate cake|birthday cake|brownie|muffin|cupcake|eggless pastry", 371, 5, 50, 17, {slice: 80, piece: 80}, "slice", 1],
   ["Chocolate", "dairy milk|milk chocolate|dark chocolate|kitkat|chocolate bar|five star", 546, 5, 60, 31, {square: 10, piece: 10, bar: 40}, "piece", 1],
 
   // ---------- Vegetables (plain) ----------
@@ -270,13 +270,66 @@ const FOOD_DB = [
   ["Sugar", "white sugar|cheeni|sakkarai|sakkare", 387, 0, 100, 0, {tsp: 4, tbsp: 12.5, cube: 4}, "tsp", 1],
   ["Jaggery", "gur|gud|vellam|bella|bellam|karupatti|palm jaggery", 383, 0.4, 98, 0.1, {piece: 10, tsp: 5, tbsp: 15}, "piece", 1],
   ["Honey", "shahad|jenu", 304, 0.3, 82, 0, {tsp: 7, tbsp: 21}, "tsp", 1],
-  ["Jam", "jelly|fruit jam|kissan jam", 278, 0.4, 69, 0.1, {tbsp: 20, tsp: 7}, "tbsp", 1],
+  ["Jam", "fruit jam|kissan jam", 278, 0.4, 69, 0.1, {tbsp: 20, tsp: 7}, "tbsp", 1],
   ["Ketchup", "tomato ketchup|tomato sauce", 112, 1.7, 27, 0.1, {tbsp: 17, tsp: 6}, "tbsp", 1],
-  ["Mayonnaise", "mayo|veg mayo|eggless mayonnaise", 450, 1, 6, 46, {tbsp: 14, tsp: 5}, "tbsp", 1]
+  ["Eggless mayonnaise", "mayonnaise|mayo|veg mayo", 300, 1, 10, 28, {tbsp: 14, tsp: 5}, "tbsp", 1],
+
+  // ---------- Festival, weddings & eating out (one typical restaurant plate or piece) ----------
+  ["South Indian meals (restaurant)", "meals|full meals|unlimited meals|south indian thali|thali|veg thali|andhra meals|limited meals|banana leaf meals|hotel meals", 119, 3.2, 19, 3.6, {plate: 800}, "plate", 1],
+  ["Mini meals", "mini thali|mini meal", 125, 3.3, 20, 3.5, {plate: 500}, "plate", 1],
+  ["Sadya (leaf feast)", "sadya|onam sadya|sadhya|wedding meals|wedding lunch|kalyana saapadu|marriage lunch|feast|leaf meals|festival lunch", 130, 2.8, 19, 5, {plate: 1000}, "plate", 1],
+  ["Wedding breakfast", "marriage breakfast|kalyana tiffin|wedding tiffin|function breakfast", 178, 4.5, 24, 7.2, {plate: 450}, "plate", 1],
+  ["Veg biryani (restaurant)", "restaurant biryani|hotel biryani|biryani with raita|dum biryani|restaurant veg biryani", 200, 4, 25, 9.5, {plate: 400, bowl: 250}, "plate", 1],
+  ["Masala dosa (restaurant)", "hotel masala dosa|restaurant dosa|mysore masala dosa|restaurant masala dosa", 175, 3.5, 22, 8.5, {piece: 280}, "piece", 1],
+  ["Parotta with kurma (restaurant)", "parotta kurma|parotta salna|porotta kurma|kothu parotta|parotta and kurma", 227, 4.5, 27, 11.5, {plate: 330}, "plate", 1],
+  ["Adhirasam", "athirasam|ariselu|kajjaya", 360, 3, 60, 12, {piece: 40}, "piece", 1],
+  ["Badusha", "balushahi|badushah", 440, 4, 55, 22, {piece: 40}, "piece", 1],
+  ["Kozhukattai", "modak|modakam|kudumu|sweet kozhukattai|ukadiche modak|kadubu", 220, 3, 40, 5, {piece: 40}, "piece", 1],
+  ["Unniyappam", "neyyappam|unni appam", 330, 3.5, 50, 13, {piece: 25}, "piece", 1],
+  ["Karanji", "kajjikaya|gujiya|somas|karjikai|sweet somas", 450, 6, 50, 25, {piece: 35}, "piece", 1],
+
+  // ---------- Fasting (vrat) food ----------
+  ["Sabudana khichdi", "sago khichdi|javvarisi upma|saggubiyyam upma|sabudana|sabudana upma", 190, 2.5, 30, 7, {bowl: 200, cup: 160, katori: 150, plate: 250}, "bowl", 1],
+  ["Sabudana vada", "sago vada|javvarisi vadai", 280, 4, 35, 14, {piece: 50}, "piece", 1],
+  ["Samak rice (cooked)", "barnyard millet|kuthiraivali|vrat rice|sama rice|samvat rice|udalu|oodalu|vrat ke chawal", 105, 2.3, 20, 1.2, {cup: 160, bowl: 200, katori: 150}, "cup", 1],
+  ["Kuttu puri", "buckwheat puri|kuttu ki puri|kuttu poori|vrat puri", 380, 6, 40, 21, {piece: 30}, "piece", 1],
+  ["Makhana kheer", "phool makhana kheer|makhana payasam", 130, 4.5, 15, 6, {katori: 150, bowl: 200}, "katori", 1],
+  ["Fruit chaat", "fruit chat|vrat fruit chaat", 60, 0.8, 14, 0.3, {bowl: 200, cup: 150}, "bowl", 1],
+  ["Rajgira laddu", "amaranth laddu|ramdana laddu|rajgira chikki", 420, 8, 70, 12, {piece: 25}, "piece", 1],
+  ["Vrat aloo", "vrat wale aloo|jeera aloo vrat|fasting potato|upvas batata", 120, 1.7, 15, 6, {katori: 120, bowl: 200}, "katori", 1],
+  ["Sweet potato chaat", "shakarkandi chaat|sweet potato chat", 110, 1.6, 22, 2, {bowl: 150, cup: 150}, "bowl", 1],
+
+  // ---------- Cooking ingredients, raw (for the recipe builder; "toor dal" on its own still means cooked dal) ----------
+  ["Toor dal (raw)", "toor dal raw|tuvar dal raw|arhar dal raw|thuvaram paruppu raw|kandi pappu raw|uncooked toor dal|raw toor dal", 343, 22, 57.6, 1.5, {cup: 200, tbsp: 13}, "cup", 1],
+  ["Moong dal (raw)", "moong dal raw|pasi paruppu raw|pesara pappu raw|yellow moong dal raw|uncooked moong dal", 348, 24.5, 59.9, 1.2, {cup: 200, tbsp: 13}, "cup", 1],
+  ["Chana dal (raw)", "chana dal raw|kadalai paruppu raw|senaga pappu raw|bengal gram dal raw|uncooked chana dal", 360, 20.8, 60, 5.6, {cup: 200, tbsp: 13}, "cup", 1],
+  ["Urad dal (raw)", "urad dal raw|ulundu raw|ulundhu paruppu raw|minapa pappu raw|black gram dal raw|uncooked urad dal", 341, 25, 59, 1.6, {cup: 200, tbsp: 13}, "cup", 1],
+  ["Masoor dal (raw)", "masoor dal raw|red lentils raw|uncooked masoor dal", 343, 25, 59, 1, {cup: 200, tbsp: 13}, "cup", 1],
+  ["Rice (raw)", "rice raw|raw rice|uncooked rice|arisi raw|ponni rice raw|sona masoori raw|basmati raw|idli rice raw", 360, 7, 79, 0.6, {cup: 190, tbsp: 12}, "cup", 1],
+  ["Wheat flour (atta)", "atta|wheat flour|godhumai maavu|chapati flour|whole wheat flour|atta raw|wheat flour raw", 340, 12, 72, 1.7, {cup: 120, tbsp: 8}, "cup", 1],
+  ["Rava (semolina)", "rava raw|sooji|suji|semolina|bombay rava|upma rava|sooji raw", 360, 12.7, 73, 1, {cup: 170, tbsp: 11}, "cup", 1],
+  ["Besan (gram flour)", "besan|gram flour|kadalai maavu|chickpea flour|besan raw", 387, 22, 58, 6.7, {cup: 92, tbsp: 7}, "cup", 1],
+  ["Ragi flour", "ragi flour|finger millet flour|kezhvaragu maavu|nachni atta|ragi raw|ragi flour raw", 328, 7.3, 72, 1.3, {cup: 120, tbsp: 8}, "cup", 1],
+  ["Rice flour", "rice flour|arisi maavu|rice flour raw", 366, 6, 80, 1.4, {cup: 160, tbsp: 10}, "cup", 1],
+  ["Poha (raw)", "poha raw|aval raw|avalakki raw|flattened rice raw|beaten rice|uncooked poha", 346, 6.6, 77, 1.2, {cup: 75, tbsp: 5}, "cup", 1],
+  ["Brinjal", "brinjal|eggplant|baingan|kathirikai|vankaya|aubergine", 25, 1, 5.9, 0.2, {piece: 100, cup: 82}, "piece", 1],
+  ["Drumstick", "drumstick|murungakkai|moringa pods|sahjan|munagakaya", 37, 2.1, 8.5, 0.2, {piece: 60, cup: 100}, "piece", 1],
+  ["Okra", "okra|bhindi|ladies finger|vendakkai|bendakaya", 33, 1.9, 7.5, 0.2, {cup: 100, piece: 12}, "cup", 1],
+  ["Green beans", "beans|green beans|french beans|beans raw", 31, 1.8, 7, 0.2, {cup: 110}, "cup", 1],
+  ["Cabbage", "cabbage|muttaikose|patta gobi|cabbage raw", 25, 1.3, 5.8, 0.1, {cup: 89}, "cup", 1],
+  ["Cauliflower", "cauliflower|gobi raw|phool gobi|cauliflower raw", 25, 1.9, 5, 0.3, {cup: 107}, "cup", 1],
+  ["Spinach (raw)", "spinach|palak raw|keerai|pasalai keerai|spinach raw|greens raw", 23, 2.9, 3.6, 0.4, {cup: 30, bunch: 200}, "cup", 1],
+  ["Bottle gourd", "bottle gourd|lauki|sorakkai|anapakaya|dudhi", 15, 0.6, 3.4, 0.1, {cup: 116}, "cup", 1],
+  ["Pumpkin", "pumpkin|parangikai|kaddu|yellow pumpkin|ash gourd|poosanikai", 26, 1, 6.5, 0.1, {cup: 116}, "cup", 1],
+  ["Fresh coconut (grated)", "grated coconut|fresh coconut|thengai|coconut gratings|scraped coconut", 354, 3.3, 15, 33, {cup: 80, tbsp: 6}, "tbsp", 1],
 ];
 
 // Dietary fibre, g per 100 g as eaten. Foods not listed have none (milk, curd, paneer, whey, oil, sugar, tea, coffee...).
 const FIBRE = {
+  "Toor dal (raw)": 15, "Moong dal (raw)": 9.5, "Chana dal (raw)": 15, "Urad dal (raw)": 11.9, "Masoor dal (raw)": 11, "Rice (raw)": 1.3,
+  "Wheat flour (atta)": 11, "Rava (semolina)": 3.9, "Besan (gram flour)": 10.8, "Ragi flour": 11.2, "Rice flour": 2.4, "Poha (raw)": 3.5,
+  "Brinjal": 3, "Drumstick": 3.2, "Okra": 3.2, "Green beans": 2.7, "Cabbage": 2.5, "Cauliflower": 2, "Spinach (raw)": 2.2,
+  "Bottle gourd": 0.5, "Pumpkin": 0.5, "Fresh coconut (grated)": 9,
   "Idli": 1.5, "Rava idli": 1.2, "Plain dosa": 1.8, "Masala dosa": 2, "Onion dosa": 1.9, "Ghee roast dosa": 1.6,
   "Rava dosa": 1.3, "Set dosa": 1.6, "Neer dosa": 0.6, "Pesarattu": 3.5, "Adai": 4, "Uttapam": 2.2, "Appam": 0.8,
   "Idiyappam": 0.8, "Puttu": 1.5, "Paddu": 1.6, "Upma": 1.6, "Poha": 1.5, "Pongal": 1.5, "Medu vada": 3,
@@ -302,7 +355,7 @@ const FIBRE = {
   "Corn chaat": 2.4, "Churumuri": 2.5, "Puffed rice": 1.7, "Biscuit": 2, "Rusk": 2.5, "Popcorn": 10, "Makhana": 7,
   "Roasted chana": 15,
   "Payasam": 0.4, "Sweet pongal": 1, "Kesari": 0.8, "Mysore pak": 2, "Ladoo": 2, "Jalebi": 0.3, "Gulab jamun": 0.4,
-  "Barfi": 1, "Holige": 3, "Cake": 1, "Chocolate": 3,
+  "Barfi": 1, "Holige": 3, "Eggless cake": 1, "Chocolate": 3,
   "Potato (boiled)": 1.8, "Sweet potato": 3, "Sweet corn": 2.4, "Cucumber": 0.5, "Carrot": 2.8, "Tomato": 1.2,
   "Onion": 1.7, "Broccoli": 2.6, "Mushrooms": 1, "Green peas": 5.1, "Vegetable soup": 1,
   "Banana": 2.6, "Small banana (elaichi)": 2.6, "Apple": 2.4, "Orange": 2.4, "Mango": 1.6, "Papaya": 1.7, "Guava": 5.4,
@@ -313,5 +366,10 @@ const FIBRE = {
   "Black raisins": 4, "Dry dates": 8.7, "Dry coconut": 16, "Dry fruit laddu": 6,
   "Almonds": 12.5, "Cashews": 3.3, "Walnuts": 6.7, "Peanuts": 8.5, "Pistachios": 10.6, "Mixed nuts": 8,
   "Hazelnuts": 9.7, "Sunflower seeds": 8.6, "Chia seeds": 34, "Flax seeds": 27, "Pumpkin seeds": 6,
-  "Health drink with milk": 0.3, "Coconut water": 1.1, "Fruit juice": 0.2, "Honey": 0.2, "Jam": 1, "Ketchup": 0.3
+  "Health drink with milk": 0.3, "Coconut water": 1.1, "Fruit juice": 0.2, "Honey": 0.2, "Jam": 1, "Ketchup": 0.3,
+  "South Indian meals (restaurant)": 1.6, "Mini meals": 1.6, "Sadya (leaf feast)": 2, "Wedding breakfast": 1.8,
+  "Veg biryani (restaurant)": 1.4, "Masala dosa (restaurant)": 2, "Parotta with kurma (restaurant)": 2,
+  "Adhirasam": 1.5, "Badusha": 1, "Kozhukattai": 2, "Unniyappam": 2, "Karanji": 2.5,
+  "Sabudana khichdi": 1, "Sabudana vada": 1.5, "Samak rice (cooked)": 2.5, "Kuttu puri": 4, "Makhana kheer": 0.8,
+  "Fruit chaat": 2, "Rajgira laddu": 4, "Vrat aloo": 1.8, "Sweet potato chaat": 3
 };

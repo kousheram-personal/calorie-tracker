@@ -13,6 +13,16 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // theme before first paint: Light, Dark, or System (follows the phone)
+    (function () {
+      try {
+        var t = (JSON.parse(localStorage.getItem("ct.settings") || "{}").theme) || "system";
+        var dark = t === "dark" || (t === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <!-- custom glyphs -->
@@ -20,6 +30,12 @@
     <symbol id="g-thali" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.9" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16.1" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
     <symbol id="g-trend" viewBox="0 0 24 24"><path d="M3 6.5l5.5 5 4-3 8.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="g-leaf" viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-16-1 10-7 16-16 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20l9-9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="g-kolam" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="6" r="1.3"/><circle cx="6" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/><circle cx="6" cy="18" r="1.3"/><circle cx="12" cy="18" r="1.3"/><circle cx="18" cy="18" r="1.3"/></g><path d="M12 8.6c2.2 0 3.4 1.4 3.4 3.4S14.2 15.4 12 15.4 8.6 14 8.6 12 9.8 8.6 12 8.6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 3.5l3 4.5 3-4.5M9 20.5l3-4.5 3 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="g-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="g-repeat" viewBox="0 0 24 24"><path d="M4 11a7 7 0 0 1 12-4.9L18 8M20 13a7 7 0 0 1-12 4.9L6 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 3.5V8h-4.5M6 20.5V16h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="g-leafplate" viewBox="0 0 24 24"><path d="M3 15c3-8 10-11 18-10-1 8-6 14-15 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 19c3-5 7-8 12-11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="g-barcode" viewBox="0 0 24 24"><path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M17 3h2.5A1.5 1.5 0 0 1 21 4.5V7M21 17v2.5a1.5 1.5 0 0 1-1.5 1.5H17M7 21H4.5A1.5 1.5 0 0 1 3 19.5V17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M7 7.5v9M9.5 7.5v9M12.5 7.5v9M14.5 7.5v9M17 7.5v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="g-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="g-scale" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 9.5a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 9.8l1.4-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -31,6 +47,7 @@
         <button class="day-name" id="dateLabel">Today</button>
         <button class="nav-btn" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
+      <div class="day-pills" id="dayPills"></div>
       <div class="thali-wrap">
         <svg class="thali" id="thali" viewBox="0 0 240 240" role="img" aria-labelledby="thaliText"></svg>
         <div class="thali-center" id="thaliText">
@@ -54,18 +71,33 @@
           <textarea id="foodInput" rows="1" placeholder="3 idli, sambar, chutney"></textarea>
           <button type="submit" class="add-btn" aria-label="Add food">Add</button>
         </div>
+        <div id="acList" class="ac" role="listbox" aria-label="Matching foods" hidden></div>
         <div class="meal-switch" role="radiogroup" aria-label="Meal" id="mealSwitch">
           <button type="button" role="radio" data-meal="breakfast">Breakfast</button>
           <button type="button" role="radio" data-meal="lunch">Lunch</button>
           <button type="button" role="radio" data-meal="snack">Snacks</button>
           <button type="button" role="radio" data-meal="dinner">Dinner</button>
         </div>
+        <div class="tools" id="tools">
+          <button type="button" data-tool="quick"><svg><use href="#g-bolt"/></svg>Quick add</button>
+          <button type="button" data-tool="repeat"><svg><use href="#g-repeat"/></svg>Repeat a day</button>
+          <button type="button" data-tool="plan"><svg><use href="#g-leafplate"/></svg>Plan a meal</button>
+          <button type="button" data-tool="fast"><svg><use href="#g-moon"/></svg>Fast</button>
+          <button type="button" data-tool="scan"><svg><use href="#g-barcode"/></svg>Scan</button>
+        </div>
         <div id="savedChips" class="quick saved" aria-label="Saved meals"></div>
-        <div id="recentChips" class="quick" aria-label="Recent foods"></div>
+        <div class="quick-head" id="quickHead" hidden>
+          <button type="button" data-qt="often" aria-pressed="true">Often</button>
+          <button type="button" data-qt="recent" aria-pressed="false">Recent</button>
+        </div>
+        <div id="recentChips" class="quick" aria-label="Frequent and recent foods"></div>
       </form>
 
+      <div id="banners"></div>
       <div id="pending"></div>
       <div id="meals"></div>
+      <div id="suggest"></div>
+      <div id="dayExtras"></div>
     </div>
   </section>
 
@@ -86,6 +118,8 @@
       </div>
       <div id="weightChart" class="chart"></div>
       <p class="muted small" id="weightNote"></p>
+      <div id="plateauBox"></div>
+      <div id="adaptiveBox"></div>
 
       <div class="week-head">
         <button class="nav-btn light" id="prevWeek" aria-label="Previous week"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -108,6 +142,12 @@
     </div>
   </section>
 
+  <!-- ===== INSIGHTS (loaded on first open) ===== -->
+  <section id="view-insights" class="view" aria-label="Insights">
+    <header class="plain-head"><h1>Insights</h1></header>
+    <div class="sheet-body" id="insightsBody"><p class="muted">Loading…</p></div>
+  </section>
+
   <!-- ===== FOODS ===== -->
   <section id="view-foods" class="view" aria-label="Foods">
     <header class="plain-head"><h1>Foods</h1></header>
@@ -116,6 +156,7 @@
       <div class="row-gap">
         <button class="btn" id="addCustomBtn">Add my own food</button>
         <button class="btn" id="onlineBtn">Search online</button>
+        <button class="btn" id="recipeBtn">Build a recipe</button>
       </div>
       <div id="savedMealsBox">
         <div class="section-row"><h2 class="section">Saved meals</h2><button class="link-btn" id="newMealBtn">New meal</button></div>
@@ -134,6 +175,7 @@
       <button class="btn wide" id="editProfileBtn">Update my details</button>
 
       <h2 class="section">Daily targets</h2>
+      <label class="check"><input type="checkbox" id="adaptiveOn"> Adjust my maintenance from my own food and weight logs</label>
       <form id="settingsForm">
         <label class="check"><input type="checkbox" id="manualGoals"> Set my own targets instead of the plan</label>
         <label class="field"><span>Calories (kcal)</span><input type="number" id="goalKcal" inputmode="numeric" min="800" max="6000"></label>
@@ -144,12 +186,66 @@
         <button class="btn primary wide" type="submit">Save targets</button>
       </form>
 
+      <h2 class="section">Calorie banking</h2>
+      <div id="bankList"></div>
+      <button class="btn wide" id="bankBtn">Plan a big or light day</button>
+
+      <h2 class="section">Fasting</h2>
+      <label class="check"><input type="checkbox" id="ifOn"> I follow an eating window (intermittent fasting)</label>
+      <div class="field-pair">
+        <label class="field"><span>Window opens</span><input type="time" id="ifStart" value="12:00"></label>
+        <label class="field"><span>Window closes</span><input type="time" id="ifEnd" value="20:00"></label>
+      </div>
+      <div id="fastList"></div>
+      <button class="btn wide" id="fastBtn">Mark a fasting day</button>
+
+      <h2 class="section">Supplements</h2>
+      <p class="muted small">Ticked nutrients count as covered, so Thali won’t warn when food alone is low.</p>
+      <div id="suppBox" class="supp-grid">
+        <label class="check"><input type="checkbox" data-supp="b12"> Vitamin B12</label>
+        <label class="check"><input type="checkbox" data-supp="vd"> Vitamin D, or daily sun</label>
+        <label class="check"><input type="checkbox" data-supp="fe"> Iron</label>
+        <label class="check"><input type="checkbox" data-supp="ca"> Calcium</label>
+      </div>
+
+      <h2 class="section">Reminders</h2>
+      <label class="check"><input type="checkbox" id="remOn"> Remind me to log meals and weigh in</label>
+      <div id="remBox">
+        <div class="field-pair">
+          <label class="field"><span>Breakfast by</span><input type="time" id="remB" value="10:00"></label>
+          <label class="field"><span>Lunch by</span><input type="time" id="remL" value="14:30"></label>
+        </div>
+        <div class="field-pair">
+          <label class="field"><span>Dinner by</span><input type="time" id="remD" value="21:30"></label>
+          <label class="field"><span>Weigh-in day</span><select id="remW"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option><option value="-1">Don’t remind</option></select></label>
+        </div>
+        <div class="row-gap">
+          <button class="btn" id="remNotify">Allow notifications</button>
+          <button class="btn" id="remIcs">Add to Calendar</button>
+        </div>
+        <p class="muted small" id="remNote"></p>
+      </div>
+
+      <h2 class="section">Appearance</h2>
+      <div class="seg" role="radiogroup" id="themeSeg">
+        <button role="radio" data-theme-set="system">System</button>
+        <button role="radio" data-theme-set="light">Light</button>
+        <button role="radio" data-theme-set="dark">Dark</button>
+      </div>
+
       <h2 class="section">Backup</h2>
-      <p class="muted">Everything is stored only on this phone. Export a backup every week or two.</p>
+      <p class="muted">Everything is stored only on this phone. Thali also keeps automatic copies on the phone; share a backup file to iCloud Drive or Files now and then, in case the phone is lost.</p>
+      <label class="field"><span>Automatic copy</span><select id="autoBk"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="0">Off</option></select></label>
+      <p class="muted small" id="autoBkNote"></p>
       <div class="row-gap">
-        <button class="btn" id="exportBtn">Export backup</button>
+        <button class="btn primary" id="exportBtn">Share backup file</button>
+        <button class="btn" id="backupsBtn">Saved copies</button>
         <label class="btn" for="importFile">Import backup</label>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="row-gap">
+        <button class="btn" id="csvLogBtn">Food log as CSV</button>
+        <button class="btn" id="csvDayBtn">Daily totals as CSV</button>
       </div>
 
       <h2 class="section">Typing tips</h2>
@@ -167,6 +263,9 @@
         <p><b>Maintenance</b> uses the 2023 National Academies energy equations, built from doubly labelled water studies that measured what people actually burn. They replace the older “resting rate × activity factor” method.</p>
         <p><b>Protein</b> has a floor of 0.83 g per kg (the ICMR-NIN 2020 allowance for Indian adults) and a target set by how you train: 1.6 g/kg with strength training, where muscle gain levels off in a 2018 meta-analysis of 49 trials, and 2.0 g/kg while losing weight to protect muscle. Weight above BMI 25 isn’t counted.</p>
         <p><b>Fibre</b> target is 20 g per 1,000 kcal (ICMR-NIN 2020: 40 g per 2,000 kcal), with a floor of 25 g a day (WHO 2023). Values come from IFCT 2017 / INDB, and USDA where those have none.</p>
+        <p><b>Vitamins and minerals</b> follow ICMR-NIN 2020: the tick is the average requirement, the full bar the recommended amount. B12 2 to 2.5 µg, iron 11 to 19 mg (men) or 15 to 29 mg (women), calcium 800 to 1,000 mg, vitamin D 10 to 15 µg. Food values come from IFCT 2017 and USDA.</p>
+        <p><b>Glycemic load</b> is GI × available carbs ÷ 100 for the amount eaten. One portion is low up to 10 and high from 20; a meal is low up to 25 and high above 45.</p>
+        <p><b>Real maintenance</b> compares 4 weeks of intake with your weight trend: every 7,700 kcal of surplus or deficit is about 1 kg. It’s blended with the formula by how much data you have.</p>
         <p><b>Weight categories</b> use the Asian Indian cut-offs: overweight from BMI 23, obesity from BMI 25.</p>
         <p><b>Loss rate</b> is capped at 1% of body weight a week, and daily calories never go below your resting burn (Mifflin-St Jeor) or 1,200 / 1,500 kcal.</p>
         <p><b>Weight loss slows</b> as you get lighter, so the plan recalculates whenever you log a new weight. Expect a bigger drop in week one from water.</p>
@@ -180,6 +279,7 @@
   <nav class="tabs" aria-label="Sections">
     <button data-view="today" class="active"><svg><use href="#g-thali"/></svg>Today</button>
     <button data-view="progress"><svg><use href="#g-trend"/></svg>Progress</button>
+    <button data-view="insights"><svg><use href="#g-kolam"/></svg>Insights</button>
     <button data-view="foods"><svg><use href="#g-leaf"/></svg>Foods</button>
     <button data-view="you"><svg><use href="#g-scale"/></svg>Plan</button>
   </nav>
@@ -192,8 +292,10 @@
   <div id="toast" class="toast" hidden role="status"></div>
 
   <script src="js/foods.js"></script>
+  <script src="js/nutrients.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/plan.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // Offline support: caches the app files. Bump VERSION whenever you change any file.
-const VERSION = "ct-v3";
+const VERSION = "ct-v8";
 const FILES = [
-  "./", "index.html", "style.css", "js/foods.js", "js/parser.js", "js/plan.js", "js/app.js",
+  "./", "index.html", "style.css", "js/foods.js", "js/nutrients.js", "js/parser.js", "js/plan.js", "js/art.js", "js/app.js", "js/insights.js", "js/tools.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 
@@ -29,4 +29,13 @@ self.addEventListener("fetch", e => {
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
   );
+});
+
+// Tapping a reminder opens Thali (or brings it to the front).
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
+  }));
 });
