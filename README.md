@@ -66,7 +66,8 @@ Everything runs on the phone with plain rules and formulas: no AI, no API keys, 
 - **Activity mix:** you pick your type of day (desk, housework, on your feet, physical work), daily steps and workouts (minutes, days a week, intensity). These add up to an activity level (PAL), and maintenance is blended between the two nearest equation levels.
 - **Safety floor:** never below resting energy (Mifflin-St Jeor) or 1,200 kcal for women / 1,500 kcal for men.
 - **BMI categories:** Asian Indian cut-offs (overweight from 23, obesity from 25).
-- **Pace:** 0.25 to 1 kg a week, capped at 1% of body weight. About 7,700 kcal per kg. The plan recalculates at every weigh-in because loss slows as weight falls (Hall et al., 2011).
+- **Pace:** your choice of 0.25 to 2 kg a week, about 7,700 kcal per kg. No cap, but warnings: "fast" over 1% of body weight a week, a cut over 25% of maintenance, or below resting burn; "very aggressive" under 1,200 / 1,500 kcal or over 1.5% a week. Hard floor 800 kcal. The plan recalculates at every weigh-in because loss slows as weight falls (Hall et al., 2011).
+- **Workouts:** pick every kind you do (strength, cardio, sports, yoga), each with minutes and how often, including "now and then". Protein follows: strength 2+ days a week gets the strength level.
 - **Protein:** minimum 0.83 g/kg (ICMR-NIN 2020 RDA). Target 1.6 g/kg with strength training (Morton et al., BJSM 2018), 2.0 g/kg while losing weight; 1.4/1.6 for cardio; 1.2/1.6 without workouts. Weight above BMI 25 isn't counted.
 - **Fibre:** target 20 g per 1,000 kcal (ICMR-NIN 2020: 40 g per 2,000 kcal), minimum 25 g a day (WHO 2023).
 - **Food values:** Indian Nutrient Databank (2024, built on IFCT 2017), with USDA values for deep-fried items. INDB does not correct for frying oil, so it overstates those.

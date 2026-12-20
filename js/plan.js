@@ -45,16 +45,17 @@ const Plan = (() => {
     { id: "very", name: "Very active", desc: "Hard training or physical work for two hours or more a day." }
   ];
 
-  const PACES = [
-    { kg: 0.25, name: "Gentle", desc: "Easy to stick to" },
-    { kg: 0.5, name: "Steady", desc: "Recommended" },
-    { kg: 0.75, name: "Faster", desc: "Needs discipline" },
-    { kg: 1, name: "Aggressive", desc: "Short term only" }
-  ];
+  // You choose the pace; nothing is capped except an absolute 800 kcal floor (the bottom of
+  // medically supervised very-low-calorie diets). Faster paces get warnings instead:
+  //   fast:    over 1% of body weight a week (the usual upper guideline), a deficit over 25% of maintenance,
+  //            or eating below your resting burn
+  //   extreme: under 1,500 kcal (men) / 1,200 kcal (women), or over 1.5% of body weight a week
+  const PACES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+  const HARD_FLOOR = 800;
 
   const TRAINING = [
     { id: "strength", name: "Strength training", desc: "Weights or bodyweight workouts, 2 or more days a week." },
-    { id: "cardio", name: "Cardio or sport", desc: "Running, cycling, swimming, badminton, yoga… most weeks." },
+    { id: "cardio", name: "Regular exercise", desc: "Running, cycling, swimming, badminton, yoga… most weeks." },
     { id: "none", name: "No regular workouts", desc: "Walking and daily life only." }
   ];
   const PROTEIN_PER_KG = { strength: [1.6, 2.0], cardio: [1.4, 1.6], none: [1.2, 1.6] };  // [not losing, losing]
@@ -77,7 +78,16 @@ const Plan = (() => {
     { id: "labour", name: "Physical work", desc: "Farm, construction, delivery, loading.", add: 0.45 }
   ];
   const STEPS = [[2, "Under 3k"], [4, "3–5k"], [6, "5–7k"], [8, "7–9k"], [10.5, "9–12k"], [14, "12k+"]];
-  const WMIN = [0, 30, 45, 60, 90, 120];
+  // workouts: pick every kind you do, each with its own length and how often
+  const WTYPES = [
+    { id: "strength", name: "Strength training", desc: "Gym weights, bodyweight, bands", met: 5 },
+    { id: "cardio", name: "Cardio", desc: "Running, cycling, swimming, HIIT, skipping", met: 7 },
+    { id: "sports", name: "Sports", desc: "Badminton, cricket, football, tennis", met: 6 },
+    { id: "yoga", name: "Yoga or stretching", desc: "Yoga, pilates, mobility", met: 2.8 }
+  ];
+  const WT_MIN = [20, 30, 45, 60, 90, 120];
+  const WT_DAYS = [[0.5, "Now and then"], [1, "1×"], [2, "2×"], [3, "3×"], [4, "4×"], [5, "5×"], [6, "6×"], [7, "Daily"]];
+  const WMIN = [0, 30, 45, 60, 90, 120];   // older single-workout answers, still read for saved profiles
   const WINT = [
     { id: "light", name: "Light", desc: "Yoga, stretching, easy walk", met: 3 },
     { id: "mod", name: "Moderate", desc: "Gym weights, cycling, brisk walk", met: 5 },
@@ -89,16 +99,45 @@ const Plan = (() => {
     if (!a) return null;
     const day = DAYS.find(x => x.id === a.day);
     let v = 1.25 + (day ? day.add : 0) + 0.019 * Math.max(0, (a.steps || 2) - 2);
-    const w = WINT.find(x => x.id === a.wInt);
-    if (a.wMin > 0 && w) v += (w.met - 1.3) * (a.wMin / 60) / 24 * Math.min(7, a.wDays || 0) / 7;
+    const burn = (met, min, days) => (met - 1.3) * (min / 60) / 24 * Math.min(7, days || 0) / 7;
+    if (a.w) {
+      for (const [id, x] of Object.entries(a.w)) {
+        const t = WTYPES.find(y => y.id === id);
+        if (t && x.min && x.days) v += burn(t.met, x.min, x.days);
+      }
+    } else {
+      const w = WINT.find(x => x.id === a.wInt);
+      if (a.wMin > 0 && w) v += burn(w.met, a.wMin, a.wDays);
+    }
     return Math.min(2.3, v);
   }
-  const actComplete = a => !!a && !!a.day && a.steps != null && a.wMin != null && (a.wMin === 0 || (!!a.wDays && !!a.wInt));
+  const workoutsDone = a => !!a.w && Object.values(a.w).every(x => x.min && x.days);
+  const legacyDone = a => !a.w && a.wMin != null && (a.wMin === 0 || (!!a.wDays && !!a.wInt));
+  const actComplete = a => !!a && !!a.day && a.steps != null && (workoutsDone(a) || legacyDone(a));
   const activityId = a => { const v = pal(a); return v < 1.4 ? "inactive" : v < 1.6 ? "low" : v < 1.9 ? "active" : "very"; };
+  // protein level from the workouts: strength 2+ days a week counts as strength training;
+  // at least one session a week of anything but yoga counts as regular exercise
+  function trainingFor(a) {
+    if (!a || !a.w) return null;
+    const d = id => (a.w[id] && a.w[id].days) || 0;
+    if (d("strength") >= 2) return "strength";
+    if (d("strength") + d("cardio") + d("sports") >= 1) return "cardio";
+    return "none";
+  }
   function describeAct(a) {
-    const day = DAYS.find(x => x.id === a.day), st = STEPS.find(x => x[0] === a.steps), w = WINT.find(x => x.id === a.wInt);
-    return [day && day.name.toLowerCase(), st && `${st[1]} steps`,
-      a.wMin > 0 ? `${a.wMin} min ${w ? w.name.toLowerCase() + " " : ""}workouts ${a.wDays}×/wk` : "no workouts"].filter(Boolean).join(", ");
+    const day = DAYS.find(x => x.id === a.day), st = STEPS.find(x => x[0] === a.steps);
+    let wk;
+    if (a.w) {
+      const parts = WTYPES.filter(t => a.w[t.id]).map(t => {
+        const x = a.w[t.id];
+        return `${t.name.toLowerCase()} ${x.min} min ${x.days === 0.5 ? "now and then" : x.days === 7 ? "daily" : `${x.days}×/wk`}`;
+      });
+      wk = parts.length ? parts.join(" + ") : "no workouts";
+    } else {
+      const w = WINT.find(x => x.id === a.wInt);
+      wk = a.wMin > 0 ? `${a.wMin} min ${w ? w.name.toLowerCase() + " " : ""}workouts ${a.wDays}×/wk` : "no workouts";
+    }
+    return [day && day.name.toLowerCase(), st && `${st[1]} steps`, wk].filter(Boolean).join(", ");
   }
 
   const eerFor = (p, id) => {
@@ -146,18 +185,22 @@ const Plan = (() => {
     const q = opts.activity ? { ...p, activity: opts.activity, act: null } : p;
     const maint = maintenance(q) + (opts.delta || 0);
     const rest = restingKcal(p);
-    const floor = Math.max(rest, p.sex === "male" ? 1500 : 1200);
+    const sexMin = p.sex === "male" ? 1500 : 1200;
+    const floor = Math.max(rest, sexMin);
     const target = p.targetKg ?? p.weightKg;
     let goal = "maintain";
     if (target < p.weightKg - 0.4) goal = "lose";
     else if (target > p.weightKg + 0.4) goal = "gain";
 
-    let kcal = maint, pace = 0, limited = false;
+    let kcal = maint, pace = 0, limited = false, risk = "ok";
     if (goal === "lose") {
-      const want = Math.min(p.pace || 0.5, Math.max(0.25, maxPace(p.weightKg)));
+      const want = p.pace || 0.5;
       kcal = maint - want * KCAL_PER_KG / 7;
-      if (kcal < floor) { kcal = floor; limited = true; }
+      if (kcal < HARD_FLOOR) { kcal = HARD_FLOOR; limited = true; }
       pace = (maint - kcal) * 7 / KCAL_PER_KG;
+      const pct = pace / p.weightKg * 100;
+      if (kcal < sexMin || pct > 1.5) risk = "extreme";
+      else if (kcal < rest || pct > 1 || maint - kcal > maint * 0.25) risk = "fast";
     } else if (goal === "gain") {
       kcal = maint + 250;
       pace = 250 * 7 / KCAL_PER_KG;
@@ -173,7 +216,7 @@ const Plan = (() => {
     const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
 
     return {
-      goal, maintenance: r10(maint), resting: r10(rest), floor: r10(floor), kcal, pace, limited,
+      goal, maintenance: r10(maint), resting: r10(rest), floor: r10(floor), kcal, pace, limited, risk, hardFloor: HARD_FLOOR, sexMin,
       protein, proteinMin, fibre, fibreMin: FIBRE_MIN, carbs, fat, bmi: bmi(p.weightKg, p.heightCm), category: bmiCategory(bmi(p.weightKg, p.heightCm)),
       healthy: healthyRange(p.heightCm), target
     };
@@ -265,5 +308,5 @@ const Plan = (() => {
       blended: formula + weight * (est - formula) };
   }
 
-  return { compute, project, trend, trendAt, plateau, adaptive, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, DAYS, STEPS, WMIN, WINT, pal, actComplete, activityId, describeAct, PACES, KCAL_PER_KG, FIBRE_MIN };
+  return { compute, project, trend, trendAt, plateau, adaptive, maintenance, restingKcal, bmi, bmiCategory, healthyRange, suggestTarget, maxPace, fibreFor, ACTIVITY, TRAINING, DAYS, STEPS, WMIN, WINT, WTYPES, WT_MIN, WT_DAYS, pal, actComplete, activityId, describeAct, trainingFor, PACES, KCAL_PER_KG, FIBRE_MIN };
 })();

@@ -1003,6 +1003,22 @@
       : `<p class="muted">No match for “${esc(q)}”. Search online or add it as your own food.</p>`;
   }
 
+  // warning for a fast weight-loss pace (nothing is blocked, you're just told plainly)
+  function paceWarning(c, kg) {
+    if (c.goal !== "lose" || c.risk === "ok") return "";
+    const pct = r1(c.pace / kg * 100);
+    const why = [];
+    if (c.kcal < c.sexMin) why.push(`${num(c.kcal)} kcal is under the ${num(c.sexMin)} kcal minimum usually advised without medical supervision`);
+    else if (c.kcal < c.resting) why.push(`${num(c.kcal)} kcal is below your resting burn of ${num(c.resting)} kcal`);
+    if (c.pace / kg > 0.01) why.push(`${r1(c.pace)} kg a week is ${pct}% of your body weight (the usual limit is 1%)`);
+    if (!why.length) why.push(`that’s a cut of ${num(c.maintenance - c.kcal)} kcal a day, more than a quarter of what you burn`);
+    const tips = c.risk === "extreme"
+      ? "This much risks muscle loss, tiredness, dizziness, hair fall and gallstones, and is hard to keep up. Talk to a doctor before going this fast, keep protein at target, and keep it short."
+      : "Fine for a few weeks if you feel well. Keep protein at target and keep strength training so the weight comes off fat, not muscle.";
+    return `<p class="pace-warn ${c.risk}"><b>${c.risk === "extreme" ? "Very aggressive" : "Fast pace"}:</b> ${why.join("; ")}. ${tips}
+      ${c.limited ? ` Your target is held at ${num(c.hardFloor)} kcal, the lowest the app will plan, so you’d lose about ${r1(c.pace)} kg a week.` : ""}</p>`;
+  }
+
   // ---------- rendering: plan ----------
   const ACT_NAME = Object.fromEntries(Plan.ACTIVITY.map(a => [a.id, a.name]));
   const TRAIN_NAME = Object.fromEntries(Plan.TRAINING.map(a => [a.id, a.name]));
@@ -1040,7 +1056,7 @@
         <p>${profile.training ? `Protein is set for <b>${TRAIN_NAME[profile.training].toLowerCase()}</b>${pl.goal === "lose" ? " while losing weight" : ""}.` : `<b>Tell me if you work out</b> (Update my details) to get the right protein target.`}</p>
         <p>${goalLine}</p>
         <p>BMI ${r1(pl.bmi)} is <b>${pl.category.toLowerCase()}</b> for Asian Indians. A healthy weight for your height is ${kgf(pl.healthy[0])} to ${kgf(pl.healthy[1])} kg.</p>
-        ${pl.limited ? `<p>Your target is held at <b>${num(pl.kcal)} kcal</b>, the safe minimum for you, so the pace is a little slower than you chose.</p>` : ""}
+        ${paceWarning(pl, profile.weightKg)}
       </div>`;
       $("#editProfileBtn").textContent = "Update my details";
     }
@@ -1125,7 +1141,9 @@
       i: 0, hUnit: "cm",
       d: Object.assign({ sex: null, age: null, heightCm: null, weightKg: null, activity: null, training: null, targetKg: null, pace: 0.5 }, profile || {})
     };
-    ob.d.act = Object.assign({ day: null, steps: null, wMin: null, wDays: null, wInt: null }, ob.d.act || {});
+    ob.d.act = Object.assign({ day: null, steps: null }, JSON.parse(JSON.stringify(ob.d.act || {})));   // a copy: Cancel leaves the saved plan alone
+    // older answers (one workout with a single intensity) are asked again in the new form
+    if (!ob.d.act.w) { delete ob.d.act.wMin; delete ob.d.act.wDays; delete ob.d.act.wInt; }
     const lw = latestWeight();
     if (lw) ob.d.weightKg = lw.kg;
     $("#onboard").hidden = false;
@@ -1135,12 +1153,12 @@
   function obSteps() {
     const d = ob.d;
     const losing = d.targetKg != null && d.weightKg != null && d.targetKg < d.weightKg - 0.4;
-    return ["sex", "age", "height", "weight", "activity", "training", "goal", "pace", "result"].filter(s => s !== "pace" || losing);
+    return ["sex", "age", "height", "weight", "activity", "goal", "pace", "result"].filter(s => s !== "pace" || losing);
   }
   function finishOnboarding() {
     const d = ob.d;
     const first = !profile;
-    profile = { sex: d.sex, age: +d.age, heightCm: +d.heightCm, weightKg: +d.weightKg, activity: Plan.activityId(d.act), act: { ...d.act }, training: d.training || "none", targetKg: +d.targetKg, pace: +d.pace || 0.5 };
+    profile = { sex: d.sex, age: +d.age, heightCm: +d.heightCm, weightKg: +d.weightKg, activity: Plan.activityId(d.act), act: JSON.parse(JSON.stringify(d.act)), training: Plan.trainingFor(d.act) || d.training || "none", targetKg: +d.targetKg, pace: +d.pace || 0.5 };
     const lw = latestWeight();
     if (!lw || Math.abs(lw.kg - profile.weightKg) > 0.05) { weights[todayKey()] = profile.weightKg; verW++; }
     settings.manual = false;
@@ -1160,6 +1178,7 @@
     const steps = obSteps();
     const step = steps[ob.i];
     const n = steps.length - 1;
+    const dp = { ...d, training: Plan.trainingFor(d.act) || d.training || "none" };   // protein follows the workouts
     const el = $("#onboard");
     const top = `<div class="ob-top">
         ${ob.i > 0 ? `<button class="ob-back" data-ob="back">Back</button>` : (profile ? `<button class="ob-back" data-ob="close">Cancel</button>` : `<button class="ob-back" data-ob="skip">Skip for now</button>`)}
@@ -1214,26 +1233,27 @@
       let est = "";
       if (valid) {
         const v = Plan.pal(a), id = Plan.activityId(a);
-        est = `Activity level <b>${v.toFixed(2)}</b> (${ACT_NAME[id].toLowerCase()}), so you burn about <b>${num(Math.round(Plan.maintenance({ ...d, act: a }) / 10) * 10)} kcal</b> a day.`;
+        const tr = Plan.trainingFor(a);
+        est = `Activity level <b>${v.toFixed(2)}</b> (${ACT_NAME[id].toLowerCase()}), so you burn about <b>${num(Math.round(Plan.maintenance({ ...d, act: a }) / 10) * 10)} kcal</b> a day.
+          Protein will be set for <b>${TRAIN_NAME[tr].toLowerCase()}</b>.`;
       }
       body = `<h1>What does a normal week look like?</h1><p class="lede">Mix and match. Your phone’s Health app shows your average daily steps.</p>
         <h3 class="ob-q">Your day, outside workouts</h3>
         <div class="ob-choices">${Plan.DAYS.map(x => `<button class="ob-choice" data-set="act.day" data-val="${x.id}" aria-pressed="${a.day === x.id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
         <h3 class="ob-q">Steps on a normal day</h3>
         <div class="ob-chips">${Plan.STEPS.map(([v, l]) => chip("steps", v, l)).join("")}</div>
-        <h3 class="ob-q">Workouts, per session</h3>
-        <div class="ob-chips">${Plan.WMIN.map(v => chip("wMin", v, v ? `${v} min` : "None")).join("")}</div>
-        ${a.wMin > 0 ? `<h3 class="ob-q">Days a week</h3>
-        <div class="ob-chips">${[1, 2, 3, 4, 5, 6, 7].map(v => chip("wDays", v, v)).join("")}</div>
-        <h3 class="ob-q">How hard</h3>
-        <div class="ob-choices">${Plan.WINT.map(x => `<button class="ob-choice" data-set="act.wInt" data-val="${x.id}" aria-pressed="${a.wInt === x.id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
-        <p class="ob-hint">If your workout is a walk or run your phone already counts in steps, count it once only.</p>` : ""}
+        <h3 class="ob-q">Workouts: pick all you do</h3>
+        <div class="ob-chips">${Plan.WTYPES.map(t => `<button class="ob-chip" data-wt="${t.id}" aria-pressed="${!!(a.w && a.w[t.id])}">${t.name}</button>`).join("")}
+          <button class="ob-chip" data-wnone aria-pressed="${!!a.w && !Object.keys(a.w).length}">None</button></div>
+        ${a.w ? Plan.WTYPES.filter(t => a.w[t.id]).map(t => {
+          const x = a.w[t.id];
+          const wc = (k, v, l) => `<button class="ob-chip" data-wset="${t.id}.${k}" data-val="${v}" aria-pressed="${x[k] === v}">${l}</button>`;
+          return `<div class="ob-wcard"><b>${t.name}</b><span>${t.desc}</span>
+            <div class="ob-wl">Minutes each time</div><div class="ob-chips">${Plan.WT_MIN.map(v => wc("min", v, v)).join("")}</div>
+            <div class="ob-wl">How often, a week</div><div class="ob-chips">${Plan.WT_DAYS.map(([v, l]) => wc("days", v, l)).join("")}</div></div>`;
+        }).join("") : ""}
+        ${a.w && a.w.cardio ? `<p class="ob-hint">If your cardio is a walk or run your phone already counts in steps, count it once only.</p>` : ""}
         <p class="ob-hint ob-est">${est}</p>`;
-    }
-    if (step === "training") {
-      body = `<h1>Do you work out?</h1><p class="lede">This sets your protein target. Muscle needs more protein when you train, and more again while you’re eating less.</p>
-        <div class="ob-choices">${Plan.TRAINING.map(a => `<button class="ob-choice" data-set="training" data-val="${a.id}" aria-pressed="${d.training === a.id}"><b>${a.name}</b><span>${a.desc}</span></button>`).join("")}</div>`;
-      valid = !!d.training;
     }
     if (step === "goal") {
       const [lo, hi] = Plan.healthyRange(d.heightCm);
@@ -1258,22 +1278,23 @@
       valid = t >= 30 && t <= 300;
     }
     if (step === "pace") {
-      const max = Plan.maxPace(d.weightKg);
-      body = `<h1>How fast do you want to lose it?</h1>
-        <p class="lede">Slower is easier to keep up and protects muscle. The fastest pace is capped at 1% of your weight a week.</p>
-        <div class="ob-choices">${Plan.PACES.map(p => {
-          const ok = p.kg <= Math.max(0.25, max);
-          const c = Plan.compute({ ...d, pace: p.kg });
-          const pr = Plan.project({ ...d, pace: p.kg });
-          return `<button class="ob-choice" data-set="pace" data-val="${p.kg}" aria-pressed="${+d.pace === p.kg}" ${ok ? "" : "disabled style='opacity:.35'"}>
-            <b>${p.name}: ${p.kg} kg a week</b>
-            <span>${ok ? `${num(c.kcal)} kcal a day, about ${pr.weeks} weeks. ${p.desc}.` : "Too fast for your current weight."}${ok && c.limited ? " Held at your safe minimum." : ""}</span></button>`;
-        }).join("")}</div>`;
+      const BADGE = { ok: "Steady", fast: "Fast", extreme: "Very aggressive" };
+      const sel = Plan.compute({ ...dp, pace: +d.pace });
+      body = `<h1>How many kilos a week do you want to lose?</h1>
+        <p class="lede">Pick any pace. The plan is worked out from it, with a warning if it’s too extreme. You’ll often see 1–2 kg drop in the first week or two anyway; much of that is water.</p>
+        <div class="ob-choices">${Plan.PACES.map(kg => {
+          const c = Plan.compute({ ...dp, pace: kg });
+          const pr = Plan.project({ ...dp, pace: kg });
+          return `<button class="ob-choice ob-pace" data-set="pace" data-val="${kg}" aria-pressed="${+d.pace === kg}">
+            <b>${kg} kg a week <i class="risk ${c.risk}">${BADGE[c.risk]}</i></b>
+            <span>${num(c.kcal)} kcal a day, about ${pr.weeks} weeks${c.limited ? ` (held at ${num(c.hardFloor)} kcal, so about ${r1(c.pace)} kg a week)` : ""}</span></button>`;
+        }).join("")}</div>
+        ${paceWarning(sel, d.weightKg)}`;
       valid = !!d.pace;
     }
     if (step === "result") {
-      const c = Plan.compute(d);
-      const pr = Plan.project(d);
+      const c = Plan.compute(dp);
+      const pr = Plan.project(dp);
       const done = new Date(Date.now() + pr.weeks * 7 * 864e5);
       body = `<div class="ob-result"><h1>Here’s your plan.</h1>
         <div class="plan-ladder">
@@ -1286,7 +1307,7 @@
         <p class="ob-hint">Try not to go below ${c.proteinMin} g protein and ${c.fibreMin} g fibre on any day.</p>
         <p class="lede" style="margin-top:14px">${c.goal === "maintain" ? "Eat around your maintenance and log your weight weekly. If it drifts, update your plan."
           : `At this pace you’d reach <b>${kgf(c.target)} kg</b> around <b>${shortDate(done)}</b>, about ${pr.weeks} weeks. Expect a bigger drop in the first week (water), then a steadier line. Log your weight weekly and the plan adjusts as you go.`}
-          ${c.limited ? ` Your target is held at ${num(c.kcal)} kcal, the safe minimum for you.` : ""}</p></div>`;
+          </p>${paceWarning(c, d.weightKg)}</div>`;
       valid = true;
       nextLabel = profile ? "Save plan" : "Start tracking";
     }
@@ -1331,6 +1352,21 @@
     if (!ob) return;
     const b = ev.target.closest("button");
     if (!b || b.disabled) return;
+    const keepPlace = fn => { const sc = $("#onboard").scrollTop; fn(); renderOb(); $("#onboard").scrollTop = sc; };
+    const a = ob.d.act;
+    if (b.dataset.wt != null) {          // tick or untick a kind of workout
+      keepPlace(() => {
+        a.w = a.w || {};
+        if (a.w[b.dataset.wt]) delete a.w[b.dataset.wt]; else a.w[b.dataset.wt] = { min: null, days: null };
+      });
+      return;
+    }
+    if (b.dataset.wnone != null) { keepPlace(() => { a.w = {}; }); return; }
+    if (b.dataset.wset) {
+      const [id, k] = b.dataset.wset.split(".");
+      keepPlace(() => { a.w[id][k] = +b.dataset.val; });
+      return;
+    }
     if (b.dataset.set) {
       const k = b.dataset.set, v = isNaN(+b.dataset.val) ? b.dataset.val : +b.dataset.val;
       if (k.startsWith("act.")) {
@@ -1340,8 +1376,7 @@
         $("#onboard").scrollTop = sc; scrollTo(0, y);
         return;
       }
-      ob.d[k] = v;
-      renderOb();
+      keepPlace(() => { ob.d[k] = v; });
       return;
     }
     if (b.dataset.hunit) { ob.hUnit = b.dataset.hunit; renderOb(); return; }
