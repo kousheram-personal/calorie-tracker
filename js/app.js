@@ -387,51 +387,45 @@
 
   // ---------- thali ----------
   const R = 100, CIRC = 2 * Math.PI * R, R2 = 80, CIRC2 = 2 * Math.PI * R2;
-  function initThali() {
-    const s = $("#thali");
-    s.innerHTML = `
-      <circle class="rim" cx="120" cy="120" r="118"/>
-      <circle class="rim-edge" cx="120" cy="120" r="116.5"/>
-      <circle class="track" cx="120" cy="120" r="${R}"/>
-      ${MEALS.map(([m]) => `<circle class="seg" data-m="${m}" cx="120" cy="120" r="${R}" stroke="var(--m-${m})"
-        transform="rotate(-90 120 120)" stroke-dasharray="0 ${CIRC}"/>`).join("")}
-      <circle class="well" cx="120" cy="120" r="${R - 9}"/>
-      <circle class="over" cx="120" cy="120" r="${R2}" transform="rotate(-90 120 120)" stroke-dasharray="0 ${CIRC2}"/>`;
+  // calorie gauge: a container that fills as you eat. White with room left, saffron from 85%, red once the target is reached.
+  function drawGauge(goal, kcal) {
+    const g = Math.max(goal, 1), pct = Math.round(kcal / g * 100);
+    const st = pct >= 100 ? "full" : pct >= 85 ? "near" : "ok";
+    const gauge = $("#gauge");
+    gauge.className = "gauge " + st;
+    $("#gFill").style.transform = `scaleY(${Math.min(1, kcal / g)})`;
+    $("#gPct").textContent = pct + "%";
+    gauge.classList.toggle("dark-text", pct >= 45);
+    gauge.setAttribute("aria-label", `${num(kcal)} of ${num(goal)} kcal eaten, ${pct}%`);
+    const left = g - Math.round(kcal), chip = $("#gChip");
+    chip.className = "g-chip " + st;
+    chip.textContent = left > 0 ? `${num(left)} kcal ${day === todayKey() ? "left" : "under"}` : left === 0 ? "Full · stop here" : `Full · ${num(-left)} kcal over`;
   }
-  function drawThali(goal, s) {
-    let start = 0;
-    const g = Math.max(goal, 1);
-    const active = MEALS.filter(([m]) => s.m[m] && s.m[m].kcal > 0).length;
-    for (const [m] of MEALS) {
-      const kc = s.m[m] ? s.m[m].kcal : 0;
-      const frac = Math.max(0, Math.min(kc / g, 1 - start));
-      const len = frac * CIRC;
-      const gap = active > 1 && len > 4 ? 2.5 : 0;
-      const el = $(`#thali .seg[data-m="${m}"]`);
-      el.setAttribute("stroke-dasharray", `${Math.max(0, len - gap)} ${CIRC}`);
-      el.setAttribute("stroke-dashoffset", `${-start * CIRC}`);
-      start += frac;
+  // one nutrient tile. Protein and fibre: green when the target is met. Carbs and fat: red when over.
+  function ntile(label, val, goal, min, kind) {
+    const v = Math.round(val), past = day < todayKey();
+    let st = "", note;
+    if (kind === "up") {
+      if (v >= goal) { st = "good"; note = "done"; }
+      else if (past && v < min) { st = "bad"; note = `${goal - v} short`; }
+      else { st = "warn"; note = `${goal - v} to go`; }
+    } else {
+      if (v > goal) { st = "bad"; note = `${v - goal} over`; }
+      else if (v >= goal * 0.9) { st = "warn"; note = `${goal - v} left`; }
+      else note = `${goal - v} left`;
     }
-    const over = Math.max(0, Math.min((s.kcal - g) / g, 1));
-    $("#thali .over").setAttribute("stroke-dasharray", `${over * CIRC2} ${CIRC2}`);
-    $("#thali .over").style.opacity = over > 0 ? 1 : 0;
-    $("#thali").setAttribute("aria-label", `${num(s.kcal)} of ${num(goal)} kcal eaten`);
+    return `<div class="nt ${st}"><span>${label}</span><b>${v}</b><small>of ${goal} g</small><em>${note}</em></div>`;
   }
 
   // ---------- rendering: today ----------
   function renderToday() {
     const g = goalsFor(day);
     const s = daySum(day);
-    drawThali(g.kcal, s);
+    drawGauge(g.kcal, s.kcal);
     $("#kcalEaten").textContent = num(s.kcal);
-    $("#kcalGoal").textContent = `of ${num(g.kcal)} kcal`;
-    const left = g.kcal - Math.round(s.kcal);
-    $("#kcalLeft").textContent = num(Math.abs(left));
-    $("#leftLabel").textContent = left >= 0 ? (day === todayKey() ? "Left today" : "Under target") : "Over target";
-    $("#kcalLeft").parentElement.classList.toggle("over", left < 0);
-    $("#nbars").innerHTML = nutrientBar("Protein", s.p, g.pMin, g.p) + nutrientBar("Fibre", s.fb, g.fbMin, g.fb);
-    $("#valC").textContent = Math.round(s.c); $("#goalCtxt").textContent = `/ ${g.c} g`;
-    $("#valF").textContent = Math.round(s.f); $("#goalFtxt").textContent = `/ ${g.f} g`;
+    $("#kcalGoal").textContent = ` / ${num(g.kcal)} kcal`;
+    $("#ntiles").innerHTML = ntile("Protein", s.p, g.p, g.pMin, "up") + ntile("Fibre", s.fb, g.fb, g.fbMin, "up") +
+      ntile("Carbs", s.c, g.c, 0, "down") + ntile("Fat", s.f, g.f, 0, "down");
 
     // day note: how today compares to maintenance
     const pl = plan();
@@ -1153,7 +1147,6 @@
         ? (standalone ? "" : "On iPhone, notifications need Thali added to the Home Screen (Share › Add to Home Screen). ")
           + "iPhone web apps can’t schedule alerts for later, so for reminders that arrive when Thali is closed, tap “Add to Calendar”: it adds repeating events with alerts."
         : "Reminders show inside Thali. For alerts when it’s closed, tap “Add to Calendar”.");
-    document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.themeSet === (settings.theme || "system"))));
     $("#autoBk").value = String(settings.autoBk ?? 1);
     const lb = store.get("lastBackup", 0);
     $("#autoBkNote").textContent = lb ? `Last automatic copy: ${new Date(lb).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}. The newest ${BK_KEEP} are kept on this phone.` : "No automatic copy yet.";
@@ -2034,13 +2027,8 @@
   }
 
   // ---------- theme ----------
-  const darkMq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-  function applyTheme() {
-    const t = settings.theme || "system";
-    const dark = t === "dark" || (t === "system" && darkMq && darkMq.matches);
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  }
-  if (darkMq) (darkMq.addEventListener ? darkMq.addEventListener("change", applyTheme) : darkMq.addListener(applyTheme));
+  // one look: premium dark (the old Light/Dark/System choice is no longer offered; a saved choice is ignored)
+  function applyTheme() { document.documentElement.setAttribute("data-theme", "dark"); }
 
   // ---------- reminders ----------
   // In the app: a gentle banner when a meal's time has passed with nothing logged, and on weigh-in day.
@@ -2421,7 +2409,6 @@
     $("#exportBtn").onclick = exportData;
     $("#backupsBtn").onclick = () => openTool("backups");
     $("#autoBk").onchange = ev => { settings.autoBk = +ev.target.value; save(); autoBackup(); render(); };
-    $("#themeSeg").onclick = ev => { const b = ev.target.closest("[data-theme-set]"); if (!b) return; settings.theme = b.dataset.themeSet; save(); applyTheme(); render(); };
     const remSave = () => {
       settings.rem = { on: $("#remOn").checked, breakfast: $("#remB").value || REM_DEF.breakfast, lunch: $("#remL").value || REM_DEF.lunch, dinner: $("#remD").value || REM_DEF.dinner, weigh: +$("#remW").value };
       save(); scheduleNotifications(); render();
@@ -2472,7 +2459,6 @@
   Art.inject();
   buildFoods();
   migrate();
-  initThali();
   bind();
   applyTheme();
   render();

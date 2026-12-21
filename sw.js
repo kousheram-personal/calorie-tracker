@@ -1,8 +1,9 @@
 // Offline support: caches the app files. Bump VERSION whenever you change any file.
-const VERSION = "ct-v12";
+const VERSION = "ct-v13";
 const FILES = [
   "./", "index.html", "style.css", "js/foods.js", "js/nutrients.js", "js/parser.js", "js/plan.js", "js/art.js", "js/app.js", "js/insights.js", "js/tools.js",
-  "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
+  "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+  "fonts/inter.woff2", "fonts/bebas-neue.woff2"
 ];
 
 self.addEventListener("install", e => {

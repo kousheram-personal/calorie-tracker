@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thali calorie tracker</title>
-  <meta name="theme-color" content="#1e4d2b">
+  <meta name="theme-color" content="#0a0a0b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,17 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>
-    // theme before first paint: Light, Dark, or System (follows the phone)
-    (function () {
-      try {
-        var t = (JSON.parse(localStorage.getItem("ct.settings") || "{}").theme) || "system";
-        var dark = t === "dark" || (t === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
 </head>
 <body>
   <!-- custom glyphs -->
@@ -48,19 +40,15 @@
         <button class="nav-btn" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="day-pills" id="dayPills"></div>
-      <div class="thali-wrap">
-        <svg class="thali" id="thali" viewBox="0 0 240 240" role="img" aria-labelledby="thaliText"></svg>
-        <div class="thali-center" id="thaliText">
-          <b id="kcalEaten">0</b>
-          <span id="kcalGoal">of 2,000 kcal</span>
+      <div class="gauge-row">
+        <div class="gauge" id="gauge" role="img" aria-label="0 of 2,000 kcal eaten"><i class="g-fill" id="gFill"></i><b id="gPct">0%</b></div>
+        <div class="g-info">
+          <span class="g-lab">Eaten</span>
+          <b class="g-num"><span id="kcalEaten">0</span><small id="kcalGoal">/ 2,000 kcal</small></b>
+          <span class="g-chip" id="gChip">2,000 kcal left</span>
         </div>
       </div>
-      <dl class="leaf-stats">
-        <div><dt id="leftLabel">Left today</dt><dd id="kcalLeft">2,000</dd></div>
-        <div><dt>Carbs</dt><dd><span id="valC">0</span><small id="goalCtxt">/ 250 g</small></dd></div>
-        <div><dt>Fat</dt><dd><span id="valF">0</span><small id="goalFtxt">/ 65 g</small></dd></div>
-      </dl>
-      <div class="nbars" id="nbars"></div>
+      <div class="ntiles" id="ntiles"></div>
       <p class="leaf-note" id="dayNote"></p>
     </header>
 
@@ -226,13 +214,6 @@
           <button class="btn" id="remIcs">Add to Calendar</button>
         </div>
         <p class="muted small" id="remNote"></p>
-      </div>
-
-      <h2 class="section">Appearance</h2>
-      <div class="seg" role="radiogroup" id="themeSeg">
-        <button role="radio" data-theme-set="system">System</button>
-        <button role="radio" data-theme-set="light">Light</button>
-        <button role="radio" data-theme-set="dark">Dark</button>
       </div>
 
       <h2 class="section">Backup</h2>
