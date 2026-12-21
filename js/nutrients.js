@@ -59,7 +59,7 @@ const Nutr = (() => {
     "Rajma (boiled)": [0, 2.9, 35, 0, 24], "Peanut butter": [0, 1.9, 45, 0, 14], "Protein bar": [0.5, 3, 150, 0.5, 40],
     // breakfast staples
     "Oats (dry)": [0, 4.3, 54, 0, 55], "Oats porridge": [0.2, 0.7, 70, 0.2, 55], "Oats with water": [0, 0.8, 9, 0, 58],
-    "Overnight oats": [0.26, 1.6, 123, 0.33, 50], "Masala oats (packet)": [0, 3.5, 40, 0, 65], "Oats upma": [0, 1.2, 15, 0, 55],
+    "Overnight oats": [0.26, 1.6, 123, 0.33, 50], "Yogabar protein oats": [0.1, 4, 100, 0, 50], "Overnight oats (Yogabar)": [0.29, 1.5, 135, 0.33, 50], "Masala oats (packet)": [0, 3.5, 40, 0, 65], "Oats upma": [0, 1.2, 15, 0, 55],
     "Oats idli": [0, 1.2, 20, 0, 55], "Oats dosa": [0, 1.2, 20, 0, 58], "Steel cut oats (dry)": [0, 4, 50, 0, 52],
     "Oat milk": [0.4, 0.3, 120, 1, 69], "Ragi malt": [0.1, 0.8, 70, 0.1, 65], "Ragi mudde": [0, 1.4, 120, 0, 70],
     "Cornflakes": [1, 7, 10, 0, 81], "Muesli": [0.3, 4, 60, 0, 57], "Veg sandwich": [0.05, 1.5, 50, 0, 65],
