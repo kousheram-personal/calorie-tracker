@@ -534,7 +534,86 @@
     </section>`;
   }
   function renderExtras(g, s) {
-    $("#dayExtras").innerHTML = s.n ? proteinSpread(g, s) + microPanel(s) : "";
+    const late = day === todayKey() && new Date().getHours() >= 19;
+    const btn = s.n ? `<button class="btn wide recap-btn${late ? " primary" : ""}" data-recap="${day}">${day === todayKey() ? (late ? "Finish the day · see summary" : "Day summary so far") : "Day summary"}</button>` : "";
+    $("#dayExtras").innerHTML = s.n ? btn + proteinSpread(g, s) + microPanel(s) : "";
+  }
+
+  // ---------- day summary (opens by itself the first time the app is opened on a new day) ----------
+  function recapSheet(k) {
+    const g = goalsFor(k), s = daySum(k), pl = plan();
+    if (!s.n) return;
+    const isToday = k === todayKey();
+    const eaten = Math.round(s.kcal), burn = pl ? pl.maintenance : null;
+    const bal = burn != null ? burn - eaten : null;
+    const kcalFrom = (x, per) => (s.kcal ? Math.round(x * per / s.kcal * 100) : 0);
+    const items = log[k] || [];
+    const byKcal = [...items].sort((a, b) => b.kcal - a.kcal).slice(0, 3);
+    const topP = [...items].sort((a, b) => b.p - a.p)[0];
+    const checks = [
+      { ok: Math.abs(eaten - g.kcal) <= Math.max(100, g.kcal * 0.07) || (eaten < g.kcal && eaten >= g.kcal * 0.8),
+        text: eaten > g.kcal ? `${num(eaten - g.kcal)} kcal over your target of ${num(g.kcal)}` : `${num(g.kcal - eaten)} kcal under your target of ${num(g.kcal)}` },
+      { ok: s.p >= g.pMin, text: s.p >= g.p ? `Protein target reached (${Math.round(s.p)} g)` : s.p >= g.pMin ? `Protein minimum reached, ${Math.round(g.p - s.p)} g short of the target` : `Protein ${Math.round(g.pMin - s.p)} g below the minimum` },
+      { ok: s.fb >= g.fbMin, text: s.fb >= g.fb ? `Fibre target reached (${Math.round(s.fb)} g)` : s.fb >= g.fbMin ? `Fibre minimum reached, ${Math.round(g.fb - s.fb)} g short of the target` : `Fibre ${Math.round(g.fbMin - s.fb)} g below the minimum` },
+      { ok: s.c <= g.c * 1.05, text: s.c <= g.c * 1.05 ? `Carbs within limit (${Math.round(s.c)} of ${g.c} g)` : `Carbs ${Math.round(s.c - g.c)} g over (${Math.round(s.c)} of ${g.c} g)` }
+    ];
+    const score = checks.filter(c => c.ok).length;
+    const verdict = ["Tough day, tomorrow is a fresh plate", "A start, a couple of things to fix", "Decent day", "Good day", "Perfect day"][score];
+    const macro = (label, v, goal, per, cls) => `<div class="rc-m ${cls}"><span>${label}</span><b>${Math.round(v)}<small> / ${goal} g</small></b>
+      <div class="nb-track"><i class="fill" style="transform:scaleX(${Math.min(1, v / Math.max(goal, 1))})"></i></div><small>${kcalFrom(v, per)}% of calories</small></div>`;
+    const sh = openSheet(`${head(isToday ? "Today’s summary" : `${dayLabel(k)}: your summary`)}
+      <div class="recap">
+        <p class="rc-verdict"><b>${score}/4</b> ${verdict}</p>
+        <div class="rc-hero">
+          <div><span>Eaten</span><b>${num(eaten)}</b><small>kcal</small></div>
+          <div><span>Burned (est.)</span><b>${burn != null ? num(burn) : "–"}</b><small>kcal</small></div>
+          <div class="${bal == null ? "" : bal >= 0 ? "good" : "bad"}"><span>${bal == null ? "Balance" : bal >= 0 ? "Deficit" : "Surplus"}</span><b>${bal == null ? "–" : num(Math.abs(bal))}</b><small>${bal == null ? "set up your plan" : `≈ ${Math.round(Math.abs(bal) / 7.7)} g fat`}</small></div>
+        </div>
+        ${burn != null ? `<p class="x-note">Burned is your estimated maintenance for the day (body at rest, daily activity, steps and workouts from your plan).</p>` : ""}
+        <div class="rc-macros">
+          ${macro("Protein", s.p, g.p, 4, s.p >= g.p ? "hit" : s.p >= g.pMin ? "min" : "low")}
+          ${macro("Fibre", s.fb, g.fb, 2, s.fb >= g.fb ? "hit" : s.fb >= g.fbMin ? "min" : "low")}
+          ${macro("Carbs", s.c, g.c, 4, s.c <= g.c ? "hit" : "low")}
+          ${macro("Fat", s.f, g.f, 9, s.f <= g.f ? "hit" : "low")}
+        </div>
+        <ul class="rc-checks">${checks.map(c => `<li class="${c.ok ? "ok" : "no"}">${esc(c.text)}</li>`).join("")}</ul>
+        <div class="x-head"><h2>By meal</h2><span>glycemic load ${Math.round(s.gl)} for the day</span></div>
+        <div class="rc-meals">${MEALS.filter(([m]) => s.m[m]).map(([m, l]) => `<div style="--dot:var(--m-${m})"><span><i></i>${l}</span><b>${num(s.m[m].kcal)} kcal</b><small>${Math.round(s.m[m].p)} g protein</small></div>`).join("")}</div>
+        <div class="x-head"><h2>Biggest items</h2><span>by calories</span></div>
+        <div class="rc-top">${byKcal.map(e => `<div>${Art.icon(e, "sg-ic")}<span>${esc(e.name)}<small>${esc(amountLabel(e))}</small></span><b>${num(e.kcal)}</b></div>`).join("")}</div>
+        ${topP && topP.p >= 3 ? `<p class="x-flag good">Best protein source: <b>${esc(topP.name)}</b>, ${Math.round(topP.p)} g.</p>` : ""}
+        ${microPanel(s)}
+        <button class="btn primary wide" data-close style="margin-top:18px">${isToday ? "Done for today" : "Start today"}</button>
+      </div>`);
+    return sh;
+  }
+  function maybeAutoRecap() {
+    if (!profile || !$("#sheet").hidden) return;
+    const y = shiftKey(todayKey(), -1);
+    if ((settings.recapSeen || "") >= y || !(log[y] && log[y].length)) return;
+    settings.recapSeen = y; store.set("settings", settings);
+    recapSheet(y);
+  }
+
+  // ---------- high-protein, low-carb picks (Foods page; a different set each day) ----------
+  function proteinPicks() {
+    const seed = [...todayKey()].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const pool = candidates().filter(c => c.kind === "food" && !["ingredient", "fat", "drink", "hotdrink", "water"].includes(c.group))
+      .map(c => { const f = foodById(c.id), k = Parser.grams(f, null, f.d, 1) / 100; return { ...c, c: f.c * k, f }; })
+      .filter(c => c.p >= 7 && c.p * 4 / c.kcal >= 0.22 && c.c - c.fb <= 22)
+      .map(c => ({ ...c, sc: c.p * 4 / c.kcal * 2 - (c.c - c.fb) / 40 + ([...c.id].reduce((a, ch) => (a * 33 + ch.charCodeAt(0)) >>> 0, seed) % 100) / 180 }))
+      .sort((a, b) => b.sc - a.sc);
+    return pool.slice(0, 10);
+  }
+  function renderPicks() {
+    const list = proteinPicks();
+    const s = daySum(todayKey()), g = goalsFor(todayKey()), gap = Math.round(g.p - s.p);
+    return list.length ? `<section class="picks" aria-label="High protein, low carb picks">
+      <div class="sg-head"><h2>High protein, low carb</h2><span>${gap > 0 ? `${gap} g protein to go today` : "protein done today"}</span></div>
+      <div class="pk-row">${list.map(c => `<button class="pk" data-food="${c.id}">${Art.icon(c.f, "pk-ic")}
+        <b>${esc(c.name)}</b><small>${esc(c.amount)}</small>
+        <span class="pk-stats"><em>${Math.round(c.p)} g protein</em> · ${Math.round(c.c)} g carbs · ${num(c.kcal)} kcal</span></button>`).join("")}</div>
+    </section>` : "";
   }
 
   // ---------- intermittent fasting window ----------
@@ -996,6 +1075,8 @@
       return `<button class="result" data-sm="${sm.id}">${esc(sm.name)}<small>${num(t.kcal)} kcal, protein ${Math.round(t.p)} g, fibre ${Math.round(t.fb)} g: ${esc(sm.items.map(e => e.name).join(", "))}</small></button>`;
     }).join("") : `<p class="muted small">Save a meal you eat often, like your usual breakfast, and log it with one tap. Tap “Save” next to a meal on Today, or create one here.</p>`;
     const list = q ? Parser.search(q, 60) : [...foods].sort((a, b) => (a.src === "db") - (b.src === "db") || a.name.localeCompare(b.name));
+    $("#picksTop").innerHTML = q ? "" : renderPicks();
+    $("#picksBottom").innerHTML = q ? renderPicks() : "";
     $("#foodList").innerHTML = list.length ? list.map(f => `
       <button class="result has-ic" data-food="${f.id}">${Art.icon(f)}<span>
         ${esc(f.name)}${f.src !== "db" ? `<span class="tag">${f.src === "recipe" ? "recipe" : "mine"}</span>` : ""}${glTag(f)}
@@ -2278,6 +2359,8 @@
     $("#historyList").onclick = ev => { const b = ev.target.closest("[data-day]"); if (b) goDay(b.dataset.day); };
     $("#foodSearch").oninput = renderFoods;
     $("#foodList").onclick = ev => { const b = ev.target.closest("[data-food]"); if (b) openFoodAdd(b.dataset.food); };
+    for (const id of ["#picksTop", "#picksBottom"]) $(id).onclick = ev => { const b = ev.target.closest("[data-food]"); if (b) openFoodAdd(b.dataset.food); };
+    $("#dayExtras").onclick = ev => { const b = ev.target.closest("[data-recap]"); if (b) { if (b.dataset.recap === todayKey()) { settings.recapSeen = todayKey(); store.set("settings", settings); } recapSheet(b.dataset.recap); } };
     $("#addCustomBtn").onclick = customFoodSheet;
     $("#onlineBtn").onclick = () => onlineSheet({ query: $("#foodSearch").value.trim(), meal });
     $("#weighForm").onsubmit = ev => {
@@ -2366,7 +2449,7 @@
     $("#sheetBackdrop").onclick = closeSheet;
     document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") { meal = mealForNow(); render(); scheduleNotifications(); }
+      if (document.visibilityState === "visible") { meal = mealForNow(); render(); scheduleNotifications(); maybeAutoRecap(); }
       else autoBackup();
     });
   }
@@ -2396,12 +2479,13 @@
   autoBackup();
   scheduleNotifications();
   if (!profile && !store.get("skippedSetup", false)) startOnboarding();
+  else maybeAutoRecap();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   // for testing in the browser console
-  window.CT = Object.assign(API, { addText, suggestFor, adaptiveInfo, quickLists, copyEntries, get pending() { return pending; },
+  window.CT = Object.assign(API, { addText, suggestFor, recapSheet, proteinPicks, adaptiveInfo, quickLists, copyEntries, get pending() { return pending; },
     setProfile(p) { profile = p; weights[todayKey()] = p.weightKg; verW++; save(); render(); } });
 })();
