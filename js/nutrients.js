@@ -11,7 +11,7 @@ const Nutr = (() => {
   const MICRO = {
     "Toor dal (raw)": [0, 3.9, 73, 0, 29], "Moong dal (raw)": [0, 3.9, 75, 0, 31], "Chana dal (raw)": [0, 5.3, 56, 0, 11],
     "Urad dal (raw)": [0, 3.8, 154, 0, 43], "Masoor dal (raw)": [0, 7.5, 56, 0, 26], "Rice (raw)": [0, 0.8, 10, 0, 72],
-    "Wheat flour (atta)": [0, 4, 34, 0, 60], "Rava (semolina)": [0, 1.2, 17, 0, 66], "Besan (gram flour)": [0, 4.9, 45, 0, 35],
+    "Wheat flour (atta)": [0, 4, 34, 0, 60], "Milld high protein atta": [0, 5, 80, 0, 40], "Rava (semolina)": [0, 1.2, 17, 0, 66], "Besan (gram flour)": [0, 4.9, 45, 0, 35],
     "Ragi flour": [0, 3.9, 344, 0, 68], "Rice flour": [0, 0.4, 10, 0, 75], "Poha (raw)": [0, 8, 20, 0, 64],
     "Brinjal": [0, 0.3, 9, 0, null], "Drumstick": [0, 0.4, 30, 0, null], "Okra": [0, 0.6, 82, 0, null], "Green beans": [0, 1, 37, 0, null],
     "Cabbage": [0, 0.5, 40, 0, null], "Cauliflower": [0, 0.4, 22, 0, null], "Spinach (raw)": [0, 2.7, 99, 0, null],
@@ -25,7 +25,7 @@ const Nutr = (() => {
     "Poha": [0, 2.5, 12, 0, 64], "Pongal": [0, 0.9, 15, 0, 60], "Medu vada": [0, 1.8, 40, 0, 55], "Masala vada": [0, 2.2, 45, 0, 45],
     "Sambar vada": [0, 1.2, 30, 0, 50], "Curd vada": [0.15, 1, 70, 0.05, 45],
     // breads
-    "Chapati": [0, 2.5, 30, 0, 62], "Tandoori roti": [0, 2.5, 28, 0, 65], "Puri": [0, 2, 25, 0, 70], "Parotta": [0, 1.2, 20, 0, 75],
+    "Chapati": [0, 2.5, 30, 0, 62], "Chapati (50 g atta)": [0, 2.7, 23, 0, 62], "Milld protein chapati": [0, 3.3, 53, 0, 40], "Milld protein chapati (50 g atta)": [0, 3.3, 53, 0, 40], "Tandoori roti": [0, 2.5, 28, 0, 65], "Puri": [0, 2, 25, 0, 70], "Parotta": [0, 1.2, 20, 0, 75],
     "Bread": [0, 2.5, 40, 0, 75], "Brown bread": [0, 2.8, 60, 0, 69], "Bun": [0, 2, 40, 0, 75],
     // rice
     "White rice (cooked)": [0, 0.2, 10, 0, 73], "Brown rice (cooked)": [0, 0.4, 10, 0, 68], "Curd rice": [0.15, 0.2, 60, 0.05, 50],
@@ -35,7 +35,8 @@ const Nutr = (() => {
     "Veg fried rice": [0, 0.5, 15, 0, 70], "Khichdi": [0, 1, 20, 0, 55],
     // gravies and sides
     "Sambar": [0, 1.1, 30, 0, 40], "Rasam": [0, 0.4, 10, 0, 40], "Vegetable kurma": [0, 0.7, 25, 0, 40], "Vegetable curry": [0, 0.8, 30, 0, 40],
-    "Poriyal / thoran": [0, 0.8, 35, 0, 40], "Kootu": [0, 1, 35, 0, 35], "Avial": [0.03, 0.6, 30, 0, 40], "Potato fry": [0, 0.7, 10, 0, 75],
+    "Poriyal / thoran": [0, 0.8, 35, 0, 40], "Lady's finger curry": [0, 0.8, 96, 0, 40], "Beans curry": [0, 1.2, 45, 0, 40], "Cabbage curry": [0, 0.7, 54, 0, 40], "Cauliflower curry": [0, 0.6, 30, 0, 40], "Carrot curry": [0, 0.5, 41, 0, 40], "Beetroot curry": [0, 1.0, 24, 0, 64], "Brinjal curry": [0, 0.5, 19, 0, 40], "Potato curry (low oil)": [0, 0.9, 19, 0, 78], "Bottle gourd curry": [0, 0.4, 40, 0, 40], "Pumpkin curry": [0, 1.1, 32, 0, 75], "Ash gourd curry": [0, 0.7, 32, 0, 40], "Ridge gourd curry": [0, 0.7, 33, 0, 40], "Snake gourd curry": [0, 0.5, 38, 0, 40], "Bitter gourd curry": [0, 0.6, 30, 0, 40], "Chow chow curry": [0, 0.5, 26, 0, 40], "Raw banana curry": [0, 0.7, 15, 0, 45], "Capsicum curry": [0, 0.5, 19, 0, 40], "Spinach curry": [0, 4.9, 182, 0, 40], "Mushroom curry": [0, 0.9, 14, 0, 40], "Broccoli curry": [0, 0.9, 55, 0, 40], "Ivy gourd curry": [0, 0.6, 51, 0, 40], "Cluster beans curry": [0, 1.3, 140, 0, 40], "Broad beans curry": [0, 1.0, 58, 0, 40], "Radish curry": [0, 0.6, 48, 0, 40], "Yam curry": [0, 0.7, 56, 0, 51], "Colocasia curry": [0, 0.7, 49, 0, 55], "Drumstick curry": [0, 0.6, 40, 0, 40], "Green peas curry": [0, 1.6, 32, 0, 48], "Methi curry": [0, 3.2, 633, 0, 40],
+    "Kootu": [0, 1, 35, 0, 35], "Avial": [0.03, 0.6, 30, 0, 40], "Potato fry": [0, 0.7, 10, 0, 75],
     "Potato masala": [0, 0.5, 12, 0, 75], "Mor kuzhambu": [0.1, 0.3, 50, 0, 35], "Kara kuzhambu": [0, 0.9, 25, 0, 40],
     "Dal (cooked)": [0, 1.5, 20, 0, 30], "Paneer butter masala": [0.2, 0.8, 120, 0.1, 30],
     "Paneer butter masala (restaurant)": [0.25, 0.8, 130, 0.2, 30], "Paneer bhurji": [0.4, 0.9, 250, 0.1, 30],

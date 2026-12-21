@@ -103,7 +103,7 @@ const Parser = (() => {
 
   // Food names that contain numbers ("gobi 65") must not be read as a quantity
   let digitPhrases = [];
-  const glue = p => p.replace(/\s+(\d+)/g, "n$1");
+  const glue = p => p.replace(/\s+(\d+)\s*/g, "n$1"); // "chapati 50 g atta" and "chapati 50g atta" read the same
   function protectDigits(s) {
     for (const p of digitPhrases) if (s.includes(p)) s = s.split(p).join(glue(p));
     return s;
@@ -114,7 +114,7 @@ const Parser = (() => {
     let s = protectDigits(chunk.toLowerCase())
       .replace(/½/g, " ½ ").replace(/¼/g, " ¼ ").replace(/¾/g, " ¾ ")
       .replace(/(\d)\s*\/\s*(\d)/g, "$1/$2")
-      .replace(/(\d)([a-z]+)/g, "$1 $2")      // 200g -> 200 g, 2x -> 2 x
+      .replace(/(^|[^a-z\d])(\d+)([a-z]+)/g, "$1$2 $3") // 200g -> 200 g, 2x -> 2 x (not inside names like "chapatin50g")
       .replace(/\bx(\d)/g, "x $1")            // x2 -> x 2
       .replace(/[^a-z0-9./½¼¾\s]/g, " ");
     let tokens = s.split(/\s+/).filter(Boolean);

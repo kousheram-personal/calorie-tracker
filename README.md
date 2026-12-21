@@ -82,7 +82,7 @@ Everything runs on the phone with plain rules and formulas: no AI, no API keys, 
 
 ## Files
 - `index.html`, `style.css`: the app (the head script sets the theme before first paint)
-- `js/foods.js`: food list (per 100 g, plus default portion) and fibre
+- `js/foods.js`: food list (per 100 g, plus default portion) and fibre. Includes MILL'd high-protein atta chapati and low-oil single-vegetable curries (250 g raw vegetable, 1 tsp oil, 40 g onion, tadka; 1 katori = 100 g)
 - `js/nutrients.js`: B12, iron, calcium, vitamin D and GI per food, food groups, swaps, tips
 - `js/parser.js`: reads typed text into amount, unit and food
 - `js/plan.js`: energy, weight plan, weight trend, plateau and real-maintenance maths
