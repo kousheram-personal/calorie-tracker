@@ -167,7 +167,8 @@ const FOOD_DB = [
   ["Oats (dry)", "oats|rolled oats|quaker oats|instant oats", 389, 17, 66, 7, {cup: 81, tbsp: 5, serving: 40, scoop: 40}, "serving", 1],
   ["Oats porridge", "oatmeal|porridge|oats with milk|oats kanji|oats porridge with milk", 85, 3.5, 13, 2.2, {cup: 234, bowl: 250}, "bowl", 1],
   ["Oats with water", "oats in water|plain oats|oats cooked in water|oatmeal with water", 71, 2.5, 12, 1.5, {cup: 234, bowl: 250}, "bowl", 1],
-  ["Overnight oats", "overnight oat|soaked oats|oats with curd|oats and fruit", 120, 5, 17, 3.5, {bowl: 250, cup: 240, jar: 250}, "bowl", 1],
+  // My overnight oats: 40 g oats + 1 tsp chia (4 g) + 6 almonds (7 g) + 100 ml toned milk = 151 g, 275 kcal a jar
+  ["Overnight oats", "overnight oat|soaked oats|oats jar", 182, 8, 22.7, 7, {jar: 151, serving: 151, bowl: 151}, "jar", 1],
   ["Masala oats (packet)", "masala oats|saffola oats|saffola masala oats|instant masala oats", 390, 10, 64, 9, {packet: 39, bowl: 39}, "packet", 1],
   ["Oats upma", "oats uppittu|oats khichdi|vegetable oats", 120, 3.5, 17, 4.5, {bowl: 200, cup: 180, katori: 150}, "bowl", 1],
   ["Oats idli", "oats idly", 130, 5, 21, 2.5, {piece: 45}, "piece", 1],
@@ -383,7 +384,7 @@ const FIBRE = {
   "Badam milk": 0.3, "Milkshake": 0.5, "Ice cream": 0.5,
   "Soy chunks (dry)": 13, "Tofu": 1, "Sundal": 6, "Chickpeas (boiled)": 7.6, "Moong sprouts": 1.8, "Rajma (boiled)": 6.4,
   "Peanut butter": 6, "Protein bar": 7,
-  "Oats (dry)": 10.6, "Oats porridge": 1.7, "Oats with water": 1.7, "Overnight oats": 2.2, "Masala oats (packet)": 9,
+  "Oats (dry)": 10.6, "Oats porridge": 1.7, "Oats with water": 1.7, "Overnight oats": 4.3, "Masala oats (packet)": 9,
   "Oats upma": 2.5, "Oats idli": 2.8, "Oats dosa": 3, "Steel cut oats (dry)": 10, "Oat milk": 0.8,
   "Ragi malt": 1.5, "Ragi mudde": 2.5, "Cornflakes": 3, "Muesli": 7, "Veg sandwich": 2.5,
   "Bajji": 2, "Pakoda": 3.5, "Bonda": 2, "Murukku": 3, "Mixture": 6, "Banana chips": 4, "Samosa": 2.5, "Puffs": 1.2,
