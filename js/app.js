@@ -610,6 +610,21 @@
     </section>` : "";
   }
 
+  // One-tap Milld chapati by the atta weight used (Foods page, top)
+  const STAPLES = [["Milld protein chapati (50 g atta)", "50 g atta"], ["Milld protein chapati (35 g atta)", "35 g atta"]];
+  function renderStaples() {
+    const list = STAPLES.map(([id, amt]) => {
+      const f = foods.find(x => x.src === "db" && x.name === id); if (!f) return "";
+      const k = Parser.grams(f, null, f.d, 1) / 100;
+      return `<button class="pk" data-food="${f.id}">${Art.icon(f, "pk-ic")}
+        <b>Milld chapati</b><small>${amt}</small>
+        <span class="pk-stats"><em>${Math.round(f.p * k)} g protein</em> · ${Math.round(f.c * k)} g carbs · ${num(f.kcal * k)} kcal</span></button>`;
+    }).join("");
+    return list ? `<section class="picks" aria-label="Quick add Milld chapati">
+      <div class="sg-head"><h2>Milld chapati</h2><span>by the atta you used</span></div>
+      <div class="pk-row">${list}</div></section>` : "";
+  }
+
   // ---------- intermittent fasting window ----------
   const toH = s => { const [h, m] = String(s).split(":").map(Number); return h + (m || 0) / 60; };
   const dur = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh ? `${hh} h${mm ? ` ${mm} m` : ""}` : `${mm} m`; };
@@ -1069,7 +1084,7 @@
       return `<button class="result" data-sm="${sm.id}">${esc(sm.name)}<small>${num(t.kcal)} kcal, protein ${Math.round(t.p)} g, fibre ${Math.round(t.fb)} g: ${esc(sm.items.map(e => e.name).join(", "))}</small></button>`;
     }).join("") : `<p class="muted small">Save a meal you eat often, like your usual breakfast, and log it with one tap. Tap “Save” next to a meal on Today, or create one here.</p>`;
     const list = q ? Parser.search(q, 60) : [...foods].sort((a, b) => (a.src === "db") - (b.src === "db") || a.name.localeCompare(b.name));
-    $("#picksTop").innerHTML = q ? "" : renderPicks();
+    $("#picksTop").innerHTML = q ? "" : renderStaples() + renderPicks();
     $("#picksBottom").innerHTML = q ? renderPicks() : "";
     $("#foodList").innerHTML = list.length ? list.map(f => `
       <button class="result has-ic" data-food="${f.id}">${Art.icon(f)}<span>
