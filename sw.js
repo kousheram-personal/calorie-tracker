@@ -1,5 +1,5 @@
 // Offline support: caches the app files. Bump VERSION whenever you change any file.
-const VERSION = "ct-v18";
+const VERSION = "ct-v19";
 const FILES = [
   "./", "index.html", "style.css", "js/foods.js", "js/nutrients.js", "js/parser.js", "js/plan.js", "js/art.js", "js/app.js", "js/insights.js", "js/tools.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
@@ -22,7 +22,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }) // always ask the server, never a stale HTTP copy
       .then(res => {
         const copy = res.clone();
         caches.open(VERSION).then(c => c.put(e.request, copy));

@@ -983,3 +983,11 @@ body { font-synthesis: none; letter-spacing: -.003em; }
 .rc-m .fill { background: #5fd38a; }
 .rc-checks li.ok::before { background: #2f9e5b; }
 .rc-checks li.no::before { background: #e8442e; }
+
+/* Swipe left to delete a food on Today */
+.swipe { position: relative; overflow: hidden; }
+.swipe-del { position: absolute; inset: 0 0 1px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 20px;
+  background: #5a1f17; color: #fff; font-weight: 600; font-size: 15px; transition: background .15s; }
+.swipe.armed .swipe-del { background: var(--accent-fill, #e8442e); }
+.swipe .entry { position: relative; background: var(--steel); touch-action: pan-y; transition: transform .18s ease-out; }
+.swipe .entry.dragging { transition: none; }

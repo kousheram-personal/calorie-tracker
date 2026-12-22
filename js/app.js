@@ -32,6 +32,8 @@
   let log = store.get("log", {});
   let custom = store.get("custom", []);
   let learned = store.get("learned", {});
+  // "hung curd" used to point at Greek yogurt; it has its own food now
+  for (const k of Object.keys(learned)) if (/hung/.test(k) && /greek/.test(learned[k])) delete learned[k];
   let meals = store.get("meals", []);        // saved meals: [{id, name, items:[entry template]}]
   let banks = store.get("banks", []);        // calorie banking: [{id, day, label, kcal, base, deltas:{day: kcal}}]
   // water and workouts were removed from the app (tracked in other apps); data saved earlier is kept in backups
@@ -702,9 +704,9 @@
             ${past ? `<button class="save-meal" data-copyto="${m}" aria-label="Copy ${label.toLowerCase()} to today">To today</button>` : ""}
             <button class="save-meal" data-save="${m}" aria-label="Save ${label.toLowerCase()} as a meal">Save</button>
             <span class="kcal">${num(kcal)}<small>kcal</small></span></div>
-          ${items.map(e => `<button class="entry" data-id="${e.id}">${Art.icon(foodById(e.foodId) || e)}
+          ${items.map(e => `<div class="swipe"><span class="swipe-del" aria-hidden="true">Delete</span><button class="entry" data-id="${e.id}">${Art.icon(foodById(e.foodId) || e)}
             <div class="name"><div>${esc(e.name)}</div><small>${esc(amountLabel(e))}</small></div>
-            <div class="kcal">${num(e.kcal)}</div></button>`).join("")}
+            <div class="kcal">${num(e.kcal)}</div></button></div>`).join("")}
           ${sw ? `<p class="swap"><b>Lower-GL swap</b> ${esc(sw.e.name)} → ${esc(sw.tf.name)}: GL ${Math.round(sw.e.gl)} to ${Math.round(sw.alt.gl)}. ${esc(sw.why)}.</p>` : ""}
         </section>`;
       }).join("");
@@ -2275,7 +2277,44 @@
       if (ev.key === "Escape") $("#acList").hidden = true;
     });
     input.addEventListener("input", renderAc);
+    // Swipe a food left to delete it (Undo in the toast)
+    function deleteEntry(id) {
+      const list = entriesOf(day), idx = list.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [e] = list.splice(idx, 1);
+      save(); render();
+      toast(`Deleted ${e.name}`, "Undo", () => { list.splice(idx, 0, e); save(); render(); });
+    }
+    let sw = null, swiped = false;
+    $("#meals").addEventListener("touchstart", ev => {
+      const b = ev.target.closest(".swipe .entry");
+      sw = b && ev.touches.length === 1 ? { b, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: null } : null;
+    }, { passive: true });
+    $("#meals").addEventListener("touchmove", ev => {
+      if (!sw) return;
+      const dx = ev.touches[0].clientX - sw.x, dy = ev.touches[0].clientY - sw.y;
+      if (sw.on === null && Math.abs(dx) + Math.abs(dy) > 8) sw.on = dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (!sw.on) return;
+      ev.preventDefault();
+      sw.dx = Math.min(0, dx);
+      sw.b.classList.add("dragging");
+      sw.b.style.transform = `translateX(${sw.dx}px)`;
+      sw.b.parentNode.classList.toggle("armed", sw.dx < -sw.b.offsetWidth * 0.35);
+    }, { passive: false });
+    $("#meals").addEventListener("touchend", () => {
+      if (!sw) return;
+      const { b, dx, on } = sw; sw = null;
+      if (!on) return;
+      swiped = true; setTimeout(() => { swiped = false; }, 350);
+      b.classList.remove("dragging");
+      if (dx < -b.offsetWidth * 0.35) {
+        b.style.transform = "translateX(-100%)";
+        setTimeout(() => deleteEntry(b.dataset.id), 180);
+      } else { b.style.transform = ""; b.parentNode.classList.remove("armed"); }
+    });
+    $("#meals").addEventListener("touchcancel", () => { if (sw) { sw.b.classList.remove("dragging"); sw.b.style.transform = ""; sw = null; } });
     $("#meals").addEventListener("click", ev => {
+      if (swiped) return;
       const b = ev.target.closest("[data-addmeal]"); if (!b) return;
       meal = b.dataset.addmeal; renderMealSwitch(); renderQuick();
       $("#addForm").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2482,7 +2521,16 @@
   if (!profile && !store.get("skippedSetup", false)) startOnboarding();
   else maybeAutoRecap();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Check for a new version on every open; when one takes over, reload once so it shows straight away
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloaded || !$("#sheet").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+      reloaded = true; location.reload();
+    });
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
