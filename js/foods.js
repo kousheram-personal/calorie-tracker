@@ -42,8 +42,9 @@ const FOOD_DB = [
   ["Chapati (50 g atta)", "chapati 50g atta|chapati from 50g atta|chapati with 50g atta|atta 50g chapati|roti 50g atta|phulka 50g atta", 227, 8, 48, 1.1, {serving: 75, piece: 37}, "serving", 1],
   // MILL'd High Protein Atta (whole wheat + wheat protein, soya, peanut): 387 kcal, 46.2 g protein, 45.5 g carbs, 2.3 g fat per 100 g flour
   // (brand claim 46 g protein / 100 g; macros from FatSecret India). 50 g flour makes about 75 g cooked chapati (2 chapatis), no oil.
-  ["Milld protein chapati", "milld chapati|mill d chapati|milld roti|milld phulka|protein chapati|protein roti|high protein chapati|protein atta chapati", 258, 30.8, 30.3, 1.5, {piece: 37, serving: 75}, "piece", 1],
-  ["Milld protein chapati (50 g atta)", "milld chapati 50g atta|milld 50g atta|milld atta 50g|milld 50g|protein chapati 50g atta|protein roti 50g atta|milld roti 50g atta", 258, 30.8, 30.3, 1.5, {serving: 75, piece: 37}, "serving", 1],
+  ["Milld protein chapati", "milld chapati|mill d chapati|milld roti|milld phulka|protein chapati|protein roti|high protein chapati|protein atta chapati", 258, 30.8, 30.3, 1.5, {serving: 75, piece: 37}, "serving", 1],
+  ["Milld protein chapati (50 g atta)", "milld chapati 50g atta|milld chapati 50 g atta|milld 50 g atta|milld roti 50 g atta|milld 50g atta|milld atta 50g|milld 50g|protein chapati 50g atta|protein roti 50g atta|milld roti 50g atta", 258, 30.8, 30.3, 1.5, {serving: 75, piece: 37}, "serving", 1],
+  ["Milld protein chapati (35 g atta)", "milld chapati 35g atta|milld 35g atta|milld atta 35g|milld 35g|protein chapati 35g atta|protein roti 35g atta|milld roti 35g atta|milld chapati 35 g atta|milld 35 g atta|milld roti 35 g atta", 258, 30.8, 30.3, 1.5, {serving: 52.5, piece: 26}, "serving", 1],
   ["Tandoori roti", "tandoor roti|tandoori rotti", 260, 8.5, 50, 2, {piece: 45}, "piece", 1],
   ["Puri", "poori", 400, 6, 45, 22, {piece: 25}, "piece", 1],
   ["Parotta", "kerala parotta|malabar parotta|porotta|paratha|parantha", 300, 5.1, 31, 17, {piece: 90}, "piece", 1],
@@ -171,8 +172,6 @@ const FOOD_DB = [
   ["Overnight oats", "overnight oat|soaked oats|oats jar", 182, 8, 22.7, 7, {jar: 151, serving: 151, bowl: 151}, "jar", 1],
   // Yogabar 26% High Protein Oats (Dark Chocolate), per pack label. Contains whey; no added sugar.
   ["Yogabar protein oats", "yogabar oats|yoga bar oats|yogabar|high protein oats|protein oats|chocolate protein oats", 364, 26, 57.3, 5.9, {serving: 50, tbsp: 8}, "serving", 1],
-  // Same jar made with Yogabar: 40 g Yogabar + 1 tsp chia + 6 almonds + 100 ml toned milk = 151 g, 265 kcal
-  ["Overnight oats (Yogabar)", "yogabar overnight oats|overnight yogabar oats|overnight protein oats|protein overnight oats|yogabar jar", 175, 10.4, 20.4, 6.7, {jar: 151, serving: 151, bowl: 151}, "jar", 1],
   ["Masala oats (packet)", "masala oats|saffola oats|saffola masala oats|instant masala oats", 390, 10, 64, 9, {packet: 39, bowl: 39}, "packet", 1],
   ["Oats upma", "oats uppittu|oats khichdi|vegetable oats", 120, 3.5, 17, 4.5, {bowl: 200, cup: 180, katori: 150}, "bowl", 1],
   ["Oats idli", "oats idly", 130, 5, 21, 2.5, {piece: 45}, "piece", 1],
@@ -375,7 +374,7 @@ const FIBRE = {
   "Rava dosa": 1.3, "Set dosa": 1.6, "Neer dosa": 0.6, "Pesarattu": 3.5, "Adai": 4, "Uttapam": 2.2, "Appam": 0.8,
   "Idiyappam": 0.8, "Puttu": 1.5, "Paddu": 1.6, "Upma": 1.6, "Poha": 1.5, "Pongal": 1.5, "Medu vada": 3,
   "Masala vada": 4.5, "Sambar vada": 2.5, "Curd vada": 1.8,
-  "Chapati": 4.9, "Chapati (50 g atta)": 7.3, "Milld protein chapati": 6, "Milld protein chapati (50 g atta)": 6, "Milld high protein atta": 9, "Tandoori roti": 4.5, "Puri": 3, "Parotta": 1.8, "Bread": 2.7, "Brown bread": 6, "Bun": 2.2,
+  "Chapati": 4.9, "Chapati (50 g atta)": 7.3, "Milld protein chapati": 6, "Milld protein chapati (50 g atta)": 6, "Milld protein chapati (35 g atta)": 6, "Milld high protein atta": 9, "Tandoori roti": 4.5, "Puri": 3, "Parotta": 1.8, "Bread": 2.7, "Brown bread": 6, "Bun": 2.2,
   "White rice (cooked)": 0.4, "Brown rice (cooked)": 1.8, "Curd rice": 0.5, "Sambar rice": 1.6, "Rasam rice": 0.7,
   "Bisi bele bath": 2.2, "Lemon rice": 1, "Tamarind rice": 1.2, "Tomato rice": 1.2, "Coconut rice": 1.8,
   "Vegetable pulao": 1.2, "Veg biryani": 1.4, "Veg fried rice": 1, "Khichdi": 2,
@@ -388,7 +387,7 @@ const FIBRE = {
   "Badam milk": 0.3, "Milkshake": 0.5, "Ice cream": 0.5,
   "Soy chunks (dry)": 13, "Tofu": 1, "Sundal": 6, "Chickpeas (boiled)": 7.6, "Moong sprouts": 1.8, "Rajma (boiled)": 6.4,
   "Peanut butter": 6, "Protein bar": 7,
-  "Oats (dry)": 10.6, "Oats porridge": 1.7, "Oats with water": 1.7, "Overnight oats": 4.3, "Yogabar protein oats": 11.1, "Overnight oats (Yogabar)": 4.4, "Masala oats (packet)": 9,
+  "Oats (dry)": 10.6, "Oats porridge": 1.7, "Oats with water": 1.7, "Overnight oats": 4.3, "Yogabar protein oats": 11.1, "Masala oats (packet)": 9,
   "Oats upma": 2.5, "Oats idli": 2.8, "Oats dosa": 3, "Steel cut oats (dry)": 10, "Oat milk": 0.8,
   "Ragi malt": 1.5, "Ragi mudde": 2.5, "Cornflakes": 3, "Muesli": 7, "Veg sandwich": 2.5,
   "Bajji": 2, "Pakoda": 3.5, "Bonda": 2, "Murukku": 3, "Mixture": 6, "Banana chips": 4, "Samosa": 2.5, "Puffs": 1.2,

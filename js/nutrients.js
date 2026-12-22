@@ -25,7 +25,7 @@ const Nutr = (() => {
     "Poha": [0, 2.5, 12, 0, 64], "Pongal": [0, 0.9, 15, 0, 60], "Medu vada": [0, 1.8, 40, 0, 55], "Masala vada": [0, 2.2, 45, 0, 45],
     "Sambar vada": [0, 1.2, 30, 0, 50], "Curd vada": [0.15, 1, 70, 0.05, 45],
     // breads
-    "Chapati": [0, 2.5, 30, 0, 62], "Chapati (50 g atta)": [0, 2.7, 23, 0, 62], "Milld protein chapati": [0, 3.3, 53, 0, 40], "Milld protein chapati (50 g atta)": [0, 3.3, 53, 0, 40], "Tandoori roti": [0, 2.5, 28, 0, 65], "Puri": [0, 2, 25, 0, 70], "Parotta": [0, 1.2, 20, 0, 75],
+    "Chapati": [0, 2.5, 30, 0, 62], "Chapati (50 g atta)": [0, 2.7, 23, 0, 62], "Milld protein chapati": [0, 3.3, 53, 0, 40], "Milld protein chapati (50 g atta)": [0, 3.3, 53, 0, 40], "Milld protein chapati (35 g atta)": [0, 3.3, 53, 0, 40], "Tandoori roti": [0, 2.5, 28, 0, 65], "Puri": [0, 2, 25, 0, 70], "Parotta": [0, 1.2, 20, 0, 75],
     "Bread": [0, 2.5, 40, 0, 75], "Brown bread": [0, 2.8, 60, 0, 69], "Bun": [0, 2, 40, 0, 75],
     // rice
     "White rice (cooked)": [0, 0.2, 10, 0, 73], "Brown rice (cooked)": [0, 0.4, 10, 0, 68], "Curd rice": [0.15, 0.2, 60, 0.05, 50],
@@ -59,7 +59,7 @@ const Nutr = (() => {
     "Rajma (boiled)": [0, 2.9, 35, 0, 24], "Peanut butter": [0, 1.9, 45, 0, 14], "Protein bar": [0.5, 3, 150, 0.5, 40],
     // breakfast staples
     "Oats (dry)": [0, 4.3, 54, 0, 55], "Oats porridge": [0.2, 0.7, 70, 0.2, 55], "Oats with water": [0, 0.8, 9, 0, 58],
-    "Overnight oats": [0.26, 1.6, 123, 0.33, 50], "Yogabar protein oats": [0.1, 4, 100, 0, 50], "Overnight oats (Yogabar)": [0.29, 1.5, 135, 0.33, 50], "Masala oats (packet)": [0, 3.5, 40, 0, 65], "Oats upma": [0, 1.2, 15, 0, 55],
+    "Overnight oats": [0.26, 1.6, 123, 0.33, 50], "Yogabar protein oats": [0.1, 4, 100, 0, 50], "Masala oats (packet)": [0, 3.5, 40, 0, 65], "Oats upma": [0, 1.2, 15, 0, 55],
     "Oats idli": [0, 1.2, 20, 0, 55], "Oats dosa": [0, 1.2, 20, 0, 58], "Steel cut oats (dry)": [0, 4, 50, 0, 52],
     "Oat milk": [0.4, 0.3, 120, 1, 69], "Ragi malt": [0.1, 0.8, 70, 0.1, 65], "Ragi mudde": [0, 1.4, 120, 0, 70],
     "Cornflakes": [1, 7, 10, 0, 81], "Muesli": [0.3, 4, 60, 0, 57], "Veg sandwich": [0.05, 1.5, 50, 0, 65],
