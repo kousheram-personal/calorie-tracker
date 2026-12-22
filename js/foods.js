@@ -139,7 +139,9 @@ const FOOD_DB = [
   ["Milk (double toned)", "double toned milk|low fat milk|slim milk", 45, 3.1, 4.7, 1.5, {cup: 200, glass: 250}, "glass", 1],
   ["Milk (skim)", "skim milk|skimmed milk|fat free milk", 34, 3.4, 5, 0.1, {cup: 200, glass: 250}, "glass", 1],
   ["Curd", "yogurt|yoghurt|dahi|thayir|mosaru|perugu|plain curd", 60, 3.1, 4.5, 3, {katori: 150, cup: 245, bowl: 200, tbsp: 15}, "katori", 1],
-  ["Greek yogurt", "greek yoghurt|hung curd|high protein curd|protein yogurt", 97, 9, 3.9, 5, {cup: 245, serving: 150, katori: 100}, "serving", 1],
+  ["Greek yogurt", "greek yoghurt|high protein curd|protein yogurt", 97, 9, 3.9, 5, {cup: 245, serving: 150, katori: 100}, "serving", 1],
+  // Home-made: toned-milk curd strained to half its weight (whey drained off)
+  ["Hung curd", "hung curd|hung dahi|strained curd|strained yogurt|chakka|thick curd|dahi tikka curd", 95, 5.3, 4.5, 5.7, {katori: 100, serving: 100, cup: 200, tbsp: 20}, "katori", 1],
   ["Buttermilk", "chaas|chaach|mor|majjige|majjiga|butter milk|neer mor|spiced buttermilk", 30, 1.5, 2.2, 1.5, {glass: 250, cup: 200}, "glass", 1],
   ["Sweet lassi", "lassi|mango lassi", 70, 2.5, 10, 2.3, {glass: 250, cup: 200}, "glass", 1],
   ["Paneer", "cottage cheese|paneer cubes|raw paneer|malai paneer", 280, 18.5, 3.5, 22, {piece: 25, cube: 25, cup: 150, serving: 100}, "serving", 1],
