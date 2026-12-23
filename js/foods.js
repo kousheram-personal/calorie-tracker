@@ -117,7 +117,7 @@ const FOOD_DB = [
   ["Palak paneer", "spinach paneer|keerai paneer|saag paneer", 110, 5.5, 5, 8, {katori: 150, bowl: 250, cup: 200}, "katori", 1],
   ["Keerai masiyal", "keerai|spinach dal|palak dal|keerai kootu|soppu saaru", 70, 3.5, 7, 3, {katori: 150, bowl: 250}, "katori", 1],
   ["Channa masala", "chana masala|chole|chickpea curry|kadala curry", 160, 7, 20, 6, {katori: 150, bowl: 250, cup: 200}, "katori", 1],
-  ["Gobi manchurian", "gobi|gobi manchurian dry|gobi manchurian gravy|cauliflower manchurian|veg manchurian|baby corn manchurian|mushroom manchurian", 200, 4, 22, 11, {plate: 200, bowl: 150, piece: 15}, "plate", 1],
+  ["Gobi manchurian", "gobi|gobi 65|gobi manchurian dry|gobi manchurian gravy|cauliflower manchurian|veg manchurian|baby corn manchurian|mushroom manchurian", 200, 4, 22, 11, {plate: 200, bowl: 150, piece: 15}, "plate", 1],
   ["Veg noodles", "noodles|hakka noodles|chowmein|veg hakka noodles|vegetable chowmein", 130, 3.1, 15.4, 6.4, {bowl: 200, cup: 150, plate: 300}, "plate", 1],
   ["Instant noodles", "maggi|yippee|top ramen|cup noodles", 440, 9, 62, 17, {packet: 70}, "packet", 1],
   ["Pasta", "white sauce pasta|red sauce pasta|macaroni|penne", 160, 5, 26, 4, {bowl: 200, cup: 200, plate: 300}, "plate", 1],
@@ -224,6 +224,8 @@ const FOOD_DB = [
   ["Holige", "obbattu|poli|bobbatlu|puran poli", 300, 6, 50, 9, {piece: 70}, "piece", 1],
   ["Eggless cake", "cake|pastry|chocolate cake|birthday cake|brownie|muffin|cupcake|eggless pastry", 371, 5, 50, 17, {slice: 80, piece: 80}, "slice", 1],
   ["Chocolate", "dairy milk|milk chocolate|dark chocolate|kitkat|chocolate bar|five star", 546, 5, 60, 31, {square: 10, piece: 10, bar: 40}, "piece", 1],
+  // Amul Bitter 90% dark chocolate, per pack label. 150 g bar; 1 piece taken as 1/8 bar (18.75 g)
+  ["Amul 90% dark chocolate", "amul 90|amul 90 dark chocolate|amul bitter|amul bitter 90|amul 90 percent|90 dark chocolate|dark chocolate 90|90 percent dark chocolate|bitter chocolate|amul dark chocolate", 554, 14.2, 43, 36.1, {piece: 18.75, square: 18.75, bar: 150}, "piece", 1],
 
   // ---------- Vegetables (plain) ----------
   ["Potato (boiled)", "potato|potatoes|aloo|boiled potato", 87, 1.9, 20, 0.1, {piece: 150, cup: 156}, "piece", 1],
@@ -397,7 +399,7 @@ const FIBRE = {
   "Corn chaat": 2.4, "Churumuri": 2.5, "Puffed rice": 1.7, "Biscuit": 2, "Rusk": 2.5, "Popcorn": 10, "Makhana": 7,
   "Roasted chana": 15,
   "Payasam": 0.4, "Sweet pongal": 1, "Kesari": 0.8, "Mysore pak": 2, "Ladoo": 2, "Jalebi": 0.3, "Gulab jamun": 0.4,
-  "Barfi": 1, "Holige": 3, "Eggless cake": 1, "Chocolate": 3,
+  "Barfi": 1, "Holige": 3, "Eggless cake": 1, "Chocolate": 3, "Amul 90% dark chocolate": 11,
   "Potato (boiled)": 1.8, "Sweet potato": 3, "Sweet corn": 2.4, "Cucumber": 0.5, "Carrot": 2.8, "Tomato": 1.2,
   "Onion": 1.7, "Broccoli": 2.6, "Mushrooms": 1, "Green peas": 5.1, "Vegetable soup": 1,
   "Banana": 2.6, "Small banana (elaichi)": 2.6, "Apple": 2.4, "Orange": 2.4, "Mango": 1.6, "Papaya": 1.7, "Guava": 5.4,

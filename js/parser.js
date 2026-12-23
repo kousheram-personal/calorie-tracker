@@ -103,6 +103,7 @@ const Parser = (() => {
 
   // Food names that contain numbers ("gobi 65") must not be read as a quantity
   let digitPhrases = [];
+  const pct = s => s.replace(/(\d)\s*%\s*/g, "$1 "); // "amul 90% dark chocolate" reads as "amul 90 dark chocolate"
   const glue = p => p.replace(/\s+(\d+)\s*/g, "n$1"); // "chapati 50 g atta" and "chapati 50g atta" read the same
   function protectDigits(s) {
     for (const p of digitPhrases) if (s.includes(p)) s = s.split(p).join(glue(p));
@@ -111,7 +112,7 @@ const Parser = (() => {
 
   // Parse one item: quantity, unit, size and the remaining food words
   function parseItem(chunk) {
-    let s = protectDigits(chunk.toLowerCase())
+    let s = protectDigits(pct(chunk.toLowerCase()))
       .replace(/½/g, " ½ ").replace(/¼/g, " ¼ ").replace(/¾/g, " ¾ ")
       .replace(/(\d)\s*\/\s*(\d)/g, "$1/$2")
       .replace(/(^|[^a-z\d])(\d+)([a-z]+)/g, "$1$2 $3") // 200g -> 200 g, 2x -> 2 x (not inside names like "chapatin50g")
@@ -244,7 +245,7 @@ const Parser = (() => {
 
   // returns { food, score, alts: [food...] }
   function match(query, learned) {
-    const q = norm(protectDigits(String(query).toLowerCase()));
+    const q = norm(protectDigits(pct(String(query).toLowerCase())));
     if (!q) return { food: null, score: 0, alts: [] };
     if (learned && learned[q]) {
       const hit = index.find(e => e.food.id === learned[q]);
@@ -267,7 +268,7 @@ const Parser = (() => {
   }
 
   function search(query, limit = 30) {
-    const q = norm(protectDigits(String(query).toLowerCase()));
+    const q = norm(protectDigits(pct(String(query).toLowerCase())));
     if (!q) return [];
     const qt = q.split(" ");
     const best = new Map();

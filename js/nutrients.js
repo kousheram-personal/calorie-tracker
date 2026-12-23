@@ -73,7 +73,7 @@ const Nutr = (() => {
     // sweets
     "Payasam": [0.2, 0.3, 90, 0.1, 55], "Sweet pongal": [0, 1.5, 25, 0, 70], "Kesari": [0, 0.6, 15, 0, 70], "Mysore pak": [0, 1.5, 25, 0, 60],
     "Ladoo": [0, 2, 30, 0, 65], "Jalebi": [0, 0.8, 10, 0, 80], "Gulab jamun": [0.2, 0.6, 70, 0, 75], "Rasgulla": [0.2, 0.2, 80, 0, 70],
-    "Barfi": [0.3, 1, 150, 0, 60], "Holige": [0, 1.5, 25, 0, 65], "Eggless cake": [0.1, 1, 50, 0, 60], "Chocolate": [0.4, 2.3, 190, 0, 45],
+    "Barfi": [0.3, 1, 150, 0, 60], "Holige": [0, 1.5, 25, 0, 65], "Eggless cake": [0.1, 1, 50, 0, 60], "Chocolate": [0.4, 2.3, 190, 0, 45], "Amul 90% dark chocolate": [0, 12, 60, 0, 23],
     // vegetables
     "Potato (boiled)": [0, 0.3, 5, 0, 78], "Sweet potato": [0, 0.6, 30, 0, 63], "Sweet corn": [0, 0.5, 3, 0, 52], "Cucumber": [0, 0.3, 16, 0, null],
     "Carrot": [0, 0.3, 33, 0, 39], "Tomato": [0, 0.3, 10, 0, null], "Onion": [0, 0.2, 23, 0, null], "Broccoli": [0, 0.7, 47, 0, null],
