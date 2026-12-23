@@ -28,7 +28,7 @@ const Nutr = (() => {
     "Chapati": [0, 2.5, 30, 0, 62], "Chapati (50 g atta)": [0, 2.7, 23, 0, 62], "Milld protein chapati": [0, 3.3, 53, 0, 40], "Milld protein chapati (50 g atta)": [0, 3.3, 53, 0, 40], "Milld protein chapati (35 g atta)": [0, 3.3, 53, 0, 40], "Tandoori roti": [0, 2.5, 28, 0, 65], "Puri": [0, 2, 25, 0, 70], "Parotta": [0, 1.2, 20, 0, 75],
     "Bread": [0, 2.5, 40, 0, 75], "Brown bread": [0, 2.8, 60, 0, 69], "Bun": [0, 2, 40, 0, 75],
     // rice
-    "White rice (cooked)": [0, 0.2, 10, 0, 73], "Brown rice (cooked)": [0, 0.4, 10, 0, 68], "Curd rice": [0.15, 0.2, 60, 0.05, 50],
+    "White rice (cooked)": [0, 0.2, 10, 0, 73], "Brown rice (cooked)": [0, 0.4, 10, 0, 68], "Basmati rice (cooked)": [0, 0.2, 10, 0, 58], "Curd rice": [0.15, 0.2, 60, 0.05, 50],
     "Sambar rice": [0, 0.7, 20, 0, 65], "Rasam rice": [0, 0.4, 12, 0, 70], "Bisi bele bath": [0, 0.9, 22, 0, 60],
     "Lemon rice": [0, 0.4, 12, 0, 68], "Tamarind rice": [0, 0.8, 18, 0, 68], "Tomato rice": [0, 0.5, 12, 0, 68],
     "Coconut rice": [0, 0.5, 10, 0, 68], "Vegetable pulao": [0, 0.5, 15, 0, 65], "Veg biryani": [0.02, 0.6, 20, 0, 65],
@@ -117,7 +117,7 @@ const Nutr = (() => {
 
   // Food groups, by section of FOOD_DB: the first food of each section starts a group.
   const GROUP_START = {
-    "Idli": "tiffin", "Chapati": "bread", "White rice (cooked)": "rice", "Sambar": "curry", "Coconut chutney": "condiment",
+    "Idli": "tiffin", "Chapati": "bread", "White rice (cooked)": "rice", "Basmati rice (cooked)": "rice", "Sambar": "curry", "Coconut chutney": "condiment",
     "Milk (toned)": "dairy", "Whey protein powder": "protein", "Oats (dry)": "breakfast", "Bajji": "snack", "Pani puri": "chaat",
     "Puffed rice": "lightsnack", "Payasam": "sweet", "Potato (boiled)": "veg", "Banana": "fruit", "Dry fruit mix": "dryfruit",
     "Almonds": "nut", "Tea with milk & sugar": "hotdrink", "Water": "drink", "Cooking oil": "fat",

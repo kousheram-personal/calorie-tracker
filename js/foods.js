@@ -55,6 +55,7 @@ const FOOD_DB = [
   // ---------- Rice ----------
   ["White rice (cooked)", "rice|white rice|steamed rice|plain rice|sadam|annam|boiled rice|chawal|sona masoori", 130, 2.7, 28, 0.3, {cup: 158, bowl: 200, plate: 300, katori: 150, tbsp: 12}, "cup", 1],
   ["Brown rice (cooked)", "brown rice|red rice|matta rice", 112, 2.3, 24, 0.8, {cup: 195, bowl: 200, katori: 150}, "cup", 1],
+  ["Basmati rice (cooked)", "basmati|basmati rice|cooked basmati|basmati rice cooked|steamed basmati|plain basmati|basmati chawal", 121, 3.5, 25.2, 0.4, {cup: 158, bowl: 200, plate: 300, katori: 150, tbsp: 12}, "cup", 1],
   ["Curd rice", "thayir sadam|mosaru anna|daddojanam|dahi chawal|curd sadam|perugu annam", 130, 3.5, 20, 4, {bowl: 250, cup: 200, plate: 300, katori: 150}, "bowl", 1],
   ["Sambar rice", "sambar sadam", 125, 3.5, 21, 3, {bowl: 250, cup: 200, plate: 300}, "bowl", 1],
   ["Rasam rice", "rasam sadam", 105, 2.5, 21, 1.5, {bowl: 250, cup: 200, plate: 300}, "bowl", 1],
@@ -379,7 +380,7 @@ const FIBRE = {
   "Idiyappam": 0.8, "Puttu": 1.5, "Paddu": 1.6, "Upma": 1.6, "Poha": 1.5, "Pongal": 1.5, "Medu vada": 3,
   "Masala vada": 4.5, "Sambar vada": 2.5, "Curd vada": 1.8,
   "Chapati": 4.9, "Chapati (50 g atta)": 7.3, "Milld protein chapati": 6, "Milld protein chapati (50 g atta)": 6, "Milld protein chapati (35 g atta)": 6, "Milld high protein atta": 9, "Tandoori roti": 4.5, "Puri": 3, "Parotta": 1.8, "Bread": 2.7, "Brown bread": 6, "Bun": 2.2,
-  "White rice (cooked)": 0.4, "Brown rice (cooked)": 1.8, "Curd rice": 0.5, "Sambar rice": 1.6, "Rasam rice": 0.7,
+  "White rice (cooked)": 0.4, "Brown rice (cooked)": 1.8, "Basmati rice (cooked)": 0.4, "Curd rice": 0.5, "Sambar rice": 1.6, "Rasam rice": 0.7,
   "Bisi bele bath": 2.2, "Lemon rice": 1, "Tamarind rice": 1.2, "Tomato rice": 1.2, "Coconut rice": 1.8,
   "Vegetable pulao": 1.2, "Veg biryani": 1.4, "Veg fried rice": 1, "Khichdi": 2,
   "Sambar": 2.4, "Rasam": 0.6, "Vegetable kurma": 2.2, "Vegetable curry": 2.4, "Poriyal / thoran": 3, "Lady's finger curry": 4.0, "Beans curry": 3.3, "Cabbage curry": 3.4, "Cauliflower curry": 2.5, "Carrot curry": 3.4, "Beetroot curry": 3.4, "Brinjal curry": 4.0, "Potato curry (low oil)": 2.6, "Bottle gourd curry": 1.2, "Pumpkin curry": 1.1, "Ash gourd curry": 4.1, "Ridge gourd curry": 1.9, "Snake gourd curry": 1.5, "Bitter gourd curry": 3.7, "Chow chow curry": 2.4, "Raw banana curry": 2.9, "Capsicum curry": 2.4, "Spinach curry": 4.6, "Mushroom curry": 2.1, "Broccoli curry": 3.2, "Ivy gourd curry": 2.3, "Cluster beans curry": 3.8, "Broad beans curry": 3.6, "Radish curry": 2.4, "Yam curry": 4.4, "Colocasia curry": 4.5, "Drumstick curry": 4.0, "Green peas curry": 5.4, "Methi curry": 8.5, "Kootu": 3,
