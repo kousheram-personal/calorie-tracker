@@ -1,0 +1,172 @@
+/* Glass look: smoky glass cards over a painted fjord at first light (one warm orange accent).
+   The look sets the tokens below; the shared rules turn every card into glass over the scene. */
+
+:root[data-look] {
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --serif: "New York", ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+
+  /* legacy tokens follow the look */
+  --sans: var(--font);
+  --cond: var(--font-num);
+  --steel: transparent;
+  --steel-2: var(--line);
+  --steel-3: var(--line-2);
+  --surface: var(--card);
+  --plate: var(--card);
+  --plate-well: var(--card);
+  --well: var(--card);
+  --leaf: var(--accent);
+  --leaf-deep: var(--accent);
+  --on-leaf: var(--ink);
+  --on-leaf-dim: var(--ink-2);
+  --turmeric: var(--accent);
+  --kumkum: var(--bad);
+  --accent-fill: var(--accent);
+  --m-breakfast: var(--ink-3); --m-lunch: var(--ink-3); --m-snack: var(--ink-3); --m-dinner: var(--ink-3);
+}
+
+/* ---------- Glass: green fjord at first light, smoky dark glass, one warm orange ---------- */
+:root[data-look="glass"] {
+  --font: var(--sys); --font-head: var(--sys); --font-num: var(--sys);
+  --num-w: 200; --head-w: 600; --head-tt: none; --head-ls: -.01em;
+  --ink: #f8f4ec; --ink-2: rgba(248,244,236,.78); --ink-3: rgba(248,244,236,.56);
+  --accent: #ff8a3d; --on-accent: #1b1206;
+  --good: #8fe3a8; --warn: #ffc27a; --bad: #ff7a63; --bad-bg: rgba(120,28,18,.45);
+  --card: rgba(10,24,22,.42); --card-strong: rgba(10,22,20,.72); --field: rgba(0,0,0,.22);
+  --line: rgba(255,255,255,.14); --line-2: rgba(255,255,255,.24);
+  --blur: blur(22px) saturate(140%); --r: 22px; --r-s: 14px; --shadow: 0 10px 30px rgba(0,0,0,.22);
+  --gauge-fill: #f7eedf; --gauge-edge: rgba(247,238,223,.9); --on-gauge: #1b1206; --bar: #f7eedf;
+  --bg-solid: #0c2723;
+  --scene:
+    radial-gradient(70% 28% at 74% 31%, rgba(255,176,102,.75), rgba(255,140,70,.18) 55%, transparent 75%),
+    linear-gradient(180deg, #16282d 0%, #2a4447 18%, #7d8a7c 31%, #e2a36d 37%, #6f8a80 44%, #23483f 58%, #0b2621 100%);
+  --h1: #6f8b82; --h2: #2f5a50; --h3: #153d35; --h4: #0b2924; --hs: transparent; --sun: #ffd3a1; --sun-op: .9; --mist: rgba(220,232,226,.55);
+  --enter: .55s; --enter-y: 12px;
+  color-scheme: dark;
+}
+
+/* ================= shared rules ================= */
+html[data-look] { background: var(--bg-solid); }
+:root[data-look] body { background: transparent; color: var(--ink); font-family: var(--font); }
+:root[data-look] body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: var(--scene); }
+.scene-bg { display: none; }
+:root[data-look] .scene-bg { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.scene-bg .s-sun { fill: var(--sun); opacity: var(--sun-op); }
+.scene-bg .s-h1 { fill: var(--h1); stroke: var(--hs); }
+.scene-bg .s-h2 { fill: var(--h2); stroke: var(--hs); }
+.scene-bg .s-h3 { fill: var(--h3); stroke: var(--hs); }
+.scene-bg .s-h4 { fill: var(--h4); }
+.scene-bg .s-mist { fill: var(--mist); }
+.scene-bg .s-glint { stroke: var(--sun); opacity: calc(var(--sun-op) * .35); }
+
+:root[data-look] body { padding-top: calc(env(safe-area-inset-top) + 10px); }
+
+/* glass cards */
+:root[data-look] :is(.leaf, .tray, .meal, .nt, .pk, .plan-card, .suggest, .rc-card, .ac, .rc-hero > div, .rc-meals > div, .swap, .x-flag, .nav-btn, .empty-day) {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+:root[data-look] :is(.nt, .pk, .rc-hero > div, .rc-meals > div, .swap, .x-flag, .ac) { border-radius: var(--r-s); }
+:root[data-look] .leaf { margin: 0 12px; padding: 14px 14px 12px; }
+:root[data-look] .meal { padding: 12px 14px 4px; margin-top: 14px; }
+:root[data-look] .empty-day { padding: 16px; }
+:root[data-look] .nav-btn { border-radius: 50%; color: var(--ink); }
+:root[data-look] .meal-head { border-bottom: 1px solid var(--line); }
+:root[data-look] .meal .swipe:last-child .entry { border-bottom: 0; }
+:root[data-look] .entry { border-bottom-color: var(--line); }
+:root[data-look] .scene, :root[data-look] .fib { background: transparent; border: 1px solid var(--line-2); color: var(--ink); border-radius: var(--r-s); }
+
+/* headings and numbers */
+:root[data-look] :is(.day-name, .plain-head h1, .onboard h1, .sheet .food-title, .meal-head h2, .sg-head h2, .sheet h2) {
+  font-family: var(--font-head); font-weight: var(--head-w); text-transform: var(--head-tt); letter-spacing: var(--head-ls);
+}
+:root[data-look] .day-name { font-size: 26px; color: var(--ink); }
+:root[data-look] .plain-head h1, :root[data-look] .onboard h1 { font-size: 40px; line-height: 1.05; }
+:root[data-look] :is(.g-num, .nt b, .entry .kcal, .meal-head .kcal, .num, .big-figure, .sheet .preview b, .stats b, .pk-stats em) {
+  font-family: var(--font-num); font-weight: var(--num-w); letter-spacing: -.01em;
+}
+:root[data-look] .g-num { font-size: 60px; line-height: .95; }
+:root[data-look] .g-num small { font-family: var(--font); font-size: 15px; font-weight: 500; color: var(--ink-3); margin-left: 4px; }
+:root[data-look] .nt b { font-size: 26px; }
+:root[data-look] .g-lab, :root[data-look] .nt span, :root[data-look] .nt small, :root[data-look] .leaf-note { color: var(--ink-3); }
+
+/* calorie gauge: warm white fill, warn near the target, red when full */
+:root[data-look] .gauge { border: 2px solid var(--gauge-edge); background: var(--field); border-radius: calc(var(--r) + 2px); }
+:root[data-look] .g-fill { background: var(--gauge-fill); }
+:root[data-look] .gauge.near { border-color: var(--warn); } :root[data-look] .gauge.near .g-fill { background: var(--warn); }
+:root[data-look] .gauge.full { border-color: var(--bad); } :root[data-look] .gauge.full .g-fill { background: var(--bad); }
+:root[data-look] .gauge::after { border-top-color: var(--line-2); }
+:root[data-look] .gauge b { font-family: var(--font-num); font-weight: var(--num-w); color: var(--ink); }
+:root[data-look] .gauge.dark-text b { color: var(--on-gauge); }
+:root[data-look] .g-chip { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-s); }
+:root[data-look] .g-chip.near { background: transparent; color: var(--warn); border-color: var(--warn); }
+:root[data-look] .g-chip.full { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+/* nutrient tiles keep their meaning: green met, amber to go, red over */
+:root[data-look] .nt.good b, :root[data-look] .nt.good em { color: var(--good); }
+:root[data-look] .nt.warn b, :root[data-look] .nt.warn em { color: var(--warn); }
+:root[data-look] .nt.bad { background: var(--bad-bg); border-color: var(--bad); }
+:root[data-look] .nt.bad b, :root[data-look] .nt.bad em { color: var(--bad); }
+:root[data-look] .nt.bad span, :root[data-look] .nt.bad small { color: var(--ink-2); }
+:root[data-look] .nt em { color: var(--ink-2); }
+
+/* inputs and buttons */
+:root[data-look] :is(textarea, input[type=text], input[type=number], input[type=search], input[type=date], input[type=time], select, .search) {
+  background: var(--field); border-color: var(--line-2); color: var(--ink); border-radius: var(--r-s);
+}
+:root[data-look] .tray textarea:focus { border-color: var(--accent); background: var(--field); }
+:root[data-look] :is(.add-btn, .btn.primary, .ob-next) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); border-radius: var(--r-s); }
+:root[data-look] .btn { border-color: var(--line-2); background: var(--card); color: var(--ink); border-radius: var(--r-s); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+:root[data-look] .btn.danger { border-color: var(--bad); color: var(--bad); }
+:root[data-look] .meal-switch { background: var(--field); border-radius: var(--r-s); }
+:root[data-look] .meal-switch button[aria-checked="true"] { background: var(--card-strong); color: var(--ink); box-shadow: none; }
+:root[data-look] :is(.quick button, .chip, .units button, .stepper button, .seg button) { border-color: var(--line-2); background: transparent; color: var(--ink); }
+:root[data-look] :is(.units button[aria-checked="true"], .units button.on, .seg button[aria-checked="true"]) { border-color: var(--accent); background: var(--field); }
+:root[data-look] :is(.quick.saved button, .quick.saved button b, .chip.accent) { border-color: var(--accent); color: var(--accent); }
+:root[data-look] .link-btn, :root[data-look] .toast button { color: var(--accent); }
+:root[data-look] .sg-add { background: var(--ink); color: var(--bg-solid); }
+:root[data-look] .toast { background: var(--ink); color: var(--bg-solid); border-radius: var(--r-s); }
+:root[data-look] .check input { accent-color: var(--accent); }
+
+/* sheet, backdrop, tabs */
+:root[data-look] .backdrop { background: rgba(0,0,0,.32); }
+:root[data-look] .sheet { background: var(--card-strong); border-top: 1px solid var(--line-2); border-radius: var(--r) var(--r) 0 0;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+:root[data-look] .sheet .close { background: var(--field); color: var(--ink); }
+:root[data-look] .tabs { background: var(--card-strong); border-top: 1px solid var(--line); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+:root[data-look] .tabs button { color: var(--ink-3); }
+:root[data-look] .tabs button.active { color: var(--ink); }
+:root[data-look] .tabs button.active svg { color: var(--accent); }
+
+/* charts */
+:root[data-look] .chart .bar { fill: var(--bar); }
+:root[data-look] .chart .wline { stroke: var(--bar); }
+:root[data-look] .wd .wbar i { background: var(--bar); }
+:root[data-look] .rc-m .fill { background: var(--good); }
+
+/* swipe to delete: the red only shows while you swipe */
+:root[data-look] .swipe .entry { background: transparent; }
+:root[data-look] .swipe-del { background: var(--bad); opacity: 0; transition: opacity .15s; border-radius: var(--r-s); }
+:root[data-look] .swipe:has(.entry.dragging) .swipe-del, :root[data-look] .swipe.armed .swipe-del { opacity: 1; }
+
+/* entrance: cards rise in when a view opens */
+@keyframes lk-in { from { opacity: 0; transform: translateY(var(--enter-y)); } }
+:root[data-look] .view.active > *, :root[data-look] .view.active .sheet-body > * { animation: lk-in var(--enter) cubic-bezier(.2,.8,.2,1) both; }
+:root[data-look] .view.active .sheet-body > :nth-child(2) { animation-delay: calc(var(--enter) * .12); }
+:root[data-look] .view.active .sheet-body > :nth-child(3) { animation-delay: calc(var(--enter) * .24); }
+:root[data-look] .view.active .sheet-body > :nth-child(n+4) { animation-delay: calc(var(--enter) * .36); }
+@media (prefers-reduced-motion: reduce) { :root[data-look] .view.active > *, :root[data-look] .view.active .sheet-body > * { animation: none; } }
+
+/* soft light, not shapes */
+.scene-bg .s-sun { filter: blur(10px); }
+.scene-bg .s-mist { filter: blur(6px); opacity: .6; }
+:root[data-look] .sheet .preview b { white-space: nowrap; }
+:root[data-look] .plan-ladder .rung.main b { color: var(--accent); }
+/* Progress and Insights: the page body sits on one glass panel so text never meets the bright sky */
+:root[data-look] :is(#view-progress, #view-insights) .sheet-body {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  margin: 10px 12px 0; padding: 14px 14px 18px;
+}
+:root[data-look] :is(#view-progress, #view-insights) .sheet-body > :first-child { margin-top: 0; }

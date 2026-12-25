@@ -2045,7 +2045,7 @@
 
   // ---------- theme ----------
   // one look: premium dark (the old Light/Dark/System choice is no longer offered; a saved choice is ignored)
-  function applyTheme() { document.documentElement.setAttribute("data-theme", "dark"); }
+  function applyTheme() { document.documentElement.setAttribute("data-theme", "dark"); document.documentElement.setAttribute("data-look", "glass"); }
 
   // ---------- reminders ----------
   // In the app: a gentle banner when a meal's time has passed with nothing logged, and on weigh-in day.

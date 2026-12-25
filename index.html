@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-look="glass">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thali calorie tracker</title>
-  <meta name="theme-color" content="#0a0a0b">
+  <meta name="theme-color" content="#16282d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,8 +15,19 @@
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="glass.css">
 </head>
 <body>
+  <!-- painted scene behind the glass (colours come from the look) -->
+  <svg class="scene-bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle class="s-sun" cx="290" cy="300" r="34"/>
+    <path class="s-h1" stroke-width="1" d="M0 372C42 340 78 326 122 346C160 363 196 318 240 300C282 283 316 312 346 322C366 329 380 324 390 318V844H0Z"/>
+    <path class="s-mist" d="M0 392C80 372 150 384 220 376C290 368 340 380 390 372V430C300 440 180 430 0 438Z"/>
+    <path class="s-h2" stroke-width="1" d="M0 448C36 420 70 404 112 422C150 438 182 396 228 392C270 388 300 420 338 424C362 426 378 418 390 412V844H0Z"/>
+    <path class="s-h3" stroke-width="1" d="M0 520C52 492 96 506 146 514C200 522 250 488 300 492C340 495 366 510 390 506V844H0Z"/>
+    <rect class="s-h4" x="0" y="580" width="390" height="264"/>
+    <g class="s-glint" stroke-width="1.2" stroke-linecap="round" fill="none"><path d="M262 604h56M276 618h30M254 634h72M284 652h16"/></g>
+  </svg>
   <!-- custom glyphs -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="g-thali" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.9" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16.1" cy="13.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>

@@ -45,7 +45,7 @@ Everything runs on the phone with plain rules and formulas: no AI, no API keys, 
   - banners in the app for meals not yet logged, and for weigh-in day
   - notifications while Thali is open or recently used
   - an "Add to Calendar" file with repeating alerts that arrive even when Thali is closed
-- **Look:** one premium dark theme. A calorie gauge fills as you eat (white, saffron from 85%, red at your target) and the protein, fibre, carbs and fat tiles turn green when met and red when over.
+- **Look:** Glass: smoky see-through cards over a painted green fjord at first light, one warm orange accent, system font. A calorie gauge fills as you eat (warm white, amber from 85%, red at your target) and the protein, fibre, carbs and fat tiles turn green when met and red when over.
 - **Data safety:**
   - automatic copies kept on the phone (daily by default; the newest 10 are kept), restorable from Plan
   - one-tap "Share backup file" to Files or iCloud Drive
@@ -81,7 +81,7 @@ Everything runs on the phone with plain rules and formulas: no AI, no API keys, 
 - **Glycemic load:** GI × available carbs (carbs minus fibre) / 100. Per portion: low under 10, high 20 and up.
 
 ## Files
-- `index.html`, `style.css`: the app
+- `index.html`, `style.css`, `glass.css`: the app (`glass.css` is the Glass look layered over `style.css`)
 - `fonts/`: Inter and Bebas Neue (SIL Open Font License), bundled so the app works offline
 - `js/foods.js`: food list (per 100 g, plus default portion) and fibre. Includes MILL'd high-protein atta chapati and low-oil single-vegetable curries (250 g raw vegetable, 1 tsp oil, 40 g onion, tadka; 1 katori = 100 g)
 - `js/nutrients.js`: B12, iron, calcium, vitamin D and GI per food, food groups, swaps, tips
